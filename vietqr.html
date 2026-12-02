@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0d14" />
+  <title>Mua T-Lab Film Pro — Thanh toán VietQR</title>
+  <link rel="icon" type="image/jpeg" href="./logo.jpg" />
+  <link rel="apple-touch-icon" href="./logo.jpg" />
+  <style>
+    :root {
+      --bg: #0a0d14;
+      --surface: #121722;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --brass: #d4a853;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 48px;
+      background: radial-gradient(circle at 50% 0%, #161d2d 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+    }
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 168, 83, 0.5);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f3d28a;
+      background: rgba(212, 168, 83, 0.16);
+      border: 1px solid rgba(212, 168, 83, 0.4);
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .price { font-size: 28px; font-weight: 800; color: var(--brass); margin: 4px 0 12px; }
+    .qr-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      color: #0f172a;
+      margin: 14px 0;
+    }
+    .qr-box img {
+      max-width: 260px;
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .qr-placeholder {
+      padding: 24px 14px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #334155;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 13px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-lbl { color: var(--muted); }
+    .info-val { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .steps {
+      margin: 16px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: #cbd5e1;
+      display: grid;
+      gap: 6px;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #e2ba6a, #b88832);
+      color: #0b0e14;
+      border-color: rgba(243, 210, 138, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="./index.html">
+        <img src="./logo.jpg" alt="T-Lab Film" />
+        <span>T-Lab Film</span>
+      </a>
+      <a class="btn" href="./index.html" style="height:32px;padding:0 12px;font-size:12px;">← Quay lại App</a>
+    </div>
+
+    <div class="card">
+      <span class="badge">✦ T-LAB FILM PRO · TRỌN ĐỜI</span>
+      <h1>Mở khóa toàn bộ Máy &amp; Film</h1>
+      <div class="price" id="priceLabel">49.000đ</div>
+      <p style="margin:0;font-size:13px;color:var(--muted);">
+        Mở khóa Medium 6×6, Half-frame, Instant và toàn bộ 12 cuộn film nghệ thuật cao cấp (Velvia 50, Natura 1600, LomoChrome, Harman Phoenix, ORWO...). Dùng trọn đời trên thiết bị.
+      </p>
+
+      <div class="qr-box" id="qrBox"></div>
+
+      <div>
+        <div class="info-row"><span class="info-lbl">Ngân hàng</span><span class="info-val" id="bankLabel">—</span></div>
+        <div class="info-row"><span class="info-lbl">Số tài khoản</span><span class="info-val" id="accNoLabel">—</span></div>
+        <div class="info-row"><span class="info-lbl">Chủ tài khoản</span><span class="info-val" id="accNameLabel">—</span></div>
+        <div class="info-row"><span class="info-lbl">Nội dung CK</span><span class="info-val" id="noteLabel">TLAB PRO</span></div>
+      </div>
+
+      <ol class="steps">
+        <li>Quét mã VietQR ở trên để chuyển khoản đúng số tiền &amp; nội dung <strong>TLAB PRO</strong>.</li>
+        <li>Gửi ảnh bill chuyển khoản qua Zalo / Page / Telegram cho shop.</li>
+        <li>Nhận mã <code>TLAB-PRO-XXXX-XXXX</code> → mở app, bấm nút <strong>✦ PRO</strong> góc trên trái để kích hoạt.</li>
+      </ol>
+
+      <div class="actions">
+        <button class="btn" id="btnCopyNote" type="button">📋 Copy nội dung CK</button>
+        <a class="btn btn-primary" id="btnContactShop" href="./index.html">✦ Nhập mã trong App</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ĐIỀN THÔNG TIN NGÂN HÀNG CỦA BẠN TẠI ĐÂY (VD: BANK_ID = 'MB', 'VCB', 'TCB', 'ACB', 'TPB', 'BIDV', 'VPB')
+    const VIETQR_CONFIG = {
+      BANK_ID: '',
+      ACCOUNT_NO: '',
+      ACCOUNT_NAME: '',
+      AMOUNT: 49000,
+      TRANSFER_NOTE: 'TLAB PRO',
+      CONTACT_URL: '' // Optional: dán link Zalo / Facebook / Telegram nhận bill
+    };
+
+    const qrBox = document.getElementById('qrBox');
+    document.getElementById('priceLabel').textContent = `${VIETQR_CONFIG.AMOUNT.toLocaleString('vi-VN')}đ`;
+    document.getElementById('bankLabel').textContent = VIETQR_CONFIG.BANK_ID || 'Chưa cấu hình';
+    document.getElementById('accNoLabel').textContent = VIETQR_CONFIG.ACCOUNT_NO || 'Chưa cấu hình';
+    document.getElementById('accNameLabel').textContent = VIETQR_CONFIG.ACCOUNT_NAME || 'Chưa cấu hình';
+    document.getElementById('noteLabel').textContent = VIETQR_CONFIG.TRANSFER_NOTE;
+
+    if (VIETQR_CONFIG.BANK_ID && VIETQR_CONFIG.ACCOUNT_NO) {
+      const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(VIETQR_CONFIG.BANK_ID)}-${encodeURIComponent(VIETQR_CONFIG.ACCOUNT_NO)}-compact2.png?amount=${VIETQR_CONFIG.AMOUNT}&addInfo=${encodeURIComponent(VIETQR_CONFIG.TRANSFER_NOTE)}&accountName=${encodeURIComponent(VIETQR_CONFIG.ACCOUNT_NAME)}`;
+      qrBox.innerHTML = `<img src="${qrUrl}" alt="VietQR T-Lab Film Pro" />`;
+    } else {
+      qrBox.innerHTML = `<div class="qr-placeholder"><strong>Chưa điền số tài khoản VietQR.</strong><br/>Mở file <code>vietqr.html</code> và điền <code>BANK_ID</code>, <code>ACCOUNT_NO</code>, <code>ACCOUNT_NAME</code> trong <code>VIETQR_CONFIG</code> để tự động tạo mã QR.</div>`;
+    }
+
+    if (VIETQR_CONFIG.CONTACT_URL) {
+      const contactBtn = document.getElementById('btnContactShop');
+      contactBtn.href = VIETQR_CONFIG.CONTACT_URL;
+      contactBtn.target = '_blank';
+      contactBtn.rel = 'noopener noreferrer';
+      contactBtn.textContent = '💬 Gửi bill nhận mã';
+    }
+
+    document.getElementById('btnCopyNote').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(VIETQR_CONFIG.TRANSFER_NOTE);
+        document.getElementById('btnCopyNote').textContent = '✓ Đã copy TLAB PRO';
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>

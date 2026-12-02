@@ -1,0 +1,17 @@
+{
+  "name": "T-Lab Film — 35mm Film Camera & Darkroom",
+  "short_name": "T-Lab Film",
+  "description": "A 35mm film-color simulator (Fujifilm, Kodak, CineStill, Ilford) using camera body + lens + film stock, with automatic EXIF reading and phone-sensor balancing.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090a0c",
+  "theme_color": "#090a0c",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
