@@ -5959,7 +5959,7 @@
       }
       .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-wrap {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) clamp(124px, 17vw, 152px) clamp(82px, 11vw, 102px);
+        grid-template-columns: minmax(0, 1fr) clamp(124px, 17vw, 152px) clamp(56px, 7.5vw, 68px);
         grid-template-rows: 28px minmax(0, 1fr);
         align-items: stretch;
         justify-content: stretch;
@@ -6264,26 +6264,22 @@
         align-items: center;
         justify-content: center;
       }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-tag {
-        font-size: 6.5px;
-        letter-spacing: 0.5px;
+      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-tag,
+      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-val {
+        display: none;
       }
       .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-nav-row {
-        gap: 1px;
+        gap: 0;
         margin-top: 0;
       }
       .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-art {
         display: flex;
-        height: 22px;
+        height: 44px;
       }
       .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-art svg,
       .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-art img {
-        height: 20px;
+        height: 42px;
         max-width: 100%;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-val {
-        font-size: 8.5px;
-        letter-spacing: -0.25px;
       }
       .app-shell[data-active-tab="camera"] .bottom-nav {
         display: grid !important;
@@ -7441,7 +7437,7 @@
 
         <!-- 3-Card Combo Selector in Camera -->
         <div class="combo-trio-grid" id="camComboTrio">
-          <div class="combo-card" role="button" tabindex="0" data-open-combo="camera">
+          <div class="combo-card" role="button" tabindex="0" data-open-combo="camera" aria-label="Body" title="Body">
             <span class="combo-card-tag">BODY</span>
             <span class="combo-card-val" id="camCardBodyName">SLR</span>
             <span class="combo-card-caret">▾</span>
@@ -7451,7 +7447,7 @@
               <button class="card-step-btn" data-step-gear="body" data-step-dir="1" type="button" title="Next body" aria-label="Next body">›</button>
             </div>
           </div>
-          <div class="combo-card" role="button" tabindex="0" data-open-combo="lens">
+          <div class="combo-card" role="button" tabindex="0" data-open-combo="lens" aria-label="Lens" title="Lens">
             <span class="combo-card-tag">LENS</span>
             <span class="combo-card-val" id="camCardLensName">50mm f/3.5</span>
             <span class="combo-card-caret">▾</span>
@@ -7461,7 +7457,7 @@
               <button class="card-step-btn" data-step-gear="lens" data-step-dir="1" type="button" title="Next lens" aria-label="Next lens">›</button>
             </div>
           </div>
-          <div class="combo-card" role="button" tabindex="0" data-open-combo="film">
+          <div class="combo-card" role="button" tabindex="0" data-open-combo="film" aria-label="Film" title="Film">
             <span class="combo-card-tag">FILM</span>
             <span class="combo-card-val" id="camCardFilmName">Pro 400H</span>
             <span class="combo-card-caret">▾</span>
