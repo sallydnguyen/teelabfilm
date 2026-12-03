@@ -1896,7 +1896,7 @@
       transform: rotate(180deg);
       color: var(--cyan);
     }
-    @media (max-width: 767px) and (orientation: portrait) {
+    @media (max-width: 819px), (max-height: 580px) {
       #camLensBarrel {
         display: none;
       }
@@ -1904,7 +1904,7 @@
         display: flex;
       }
     }
-    @media (min-width: 768px), (orientation: landscape) {
+    @media (min-width: 820px) and (min-height: 581px) {
       .cam-barrel-pill {
         display: none !important;
       }
@@ -5397,6 +5397,220 @@
       }
     }
 
+    /* Mobile (Portrait & Landscape): Option A+B Clean Icon Picker + Persistent Bottom Shutter */
+    @media (max-width: 819px), (max-height: 580px) {
+      .app-shell[data-active-tab="camera"].picker-open .bottom-nav {
+        display: grid !important;
+        order: 2;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #view-camera {
+        order: 0;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .combo-dock-panel.open {
+        order: 1;
+        width: calc(100% - 12px);
+        margin: 0 6px 4px;
+        height: auto !important;
+        max-height: clamp(234px, 34dvh, 278px) !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 32px;
+        grid-template-rows: 34px auto minmax(0, 1fr);
+        gap: 6px 5px;
+        border: 1px solid #2b303c;
+        border-radius: 12px;
+        padding: 6px 8px;
+        box-shadow: none;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-topbar {
+        grid-column: 2;
+        grid-row: 1;
+        justify-content: center;
+        align-items: center;
+        gap: 0;
+        min-height: 0;
+        height: 34px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-topbar-left,
+      .app-shell[data-active-tab="camera"].picker-open .picker-topbar-hint,
+      .app-shell[data-active-tab="camera"].picker-open #pickerSecCamera .picker-spec-bar,
+      .app-shell[data-active-tab="camera"].picker-open #pickerSecLens .picker-spec-bar,
+      .app-shell[data-active-tab="camera"].picker-open #pickerBodyMatchBar,
+      .app-shell[data-active-tab="camera"].picker-open #pickerInlineLensBox {
+        display: none !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-topbar-right {
+        width: 100%;
+        height: 100%;
+        justify-content: center;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet {
+        width: 32px;
+        height: 34px;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px !important;
+        border-radius: 8px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-box {
+        grid-column: 1;
+        grid-row: 1;
+        height: 34px;
+        border-radius: 8px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-stripes {
+        display: none !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-cols {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        height: 100%;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-col {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px;
+        min-height: 0;
+        height: 100%;
+        border-right: 1px solid #222630;
+        border-bottom: none;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-col:last-child {
+        border-right: none;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-col.active::after {
+        left: 20%;
+        right: 20%;
+        bottom: 0;
+        height: 2.5px;
+        border-radius: 2px 2px 0 0;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-col-head,
+      .app-shell[data-active-tab="camera"].picker-open .clapper-col-val {
+        display: none !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-col-ico {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        color: #94a3b8;
+        transition: color 0.14s ease, transform 0.14s ease;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-col-ico svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+        flex-shrink: 0;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-col.active .clapper-col-ico {
+        color: var(--cyan-bright);
+        transform: scale(1.06);
+      }
+      .app-shell[data-active-tab="camera"].picker-open #pickerLensBarrel {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-bottom: 0;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-section.active {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        min-height: 0;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .filter-pills-wrap {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        gap: 4px;
+        margin-bottom: 5px;
+        padding-bottom: 1px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .filter-pills-wrap::-webkit-scrollbar {
+        display: none;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerBodyTrack.picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerLensTrack.picker-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        padding: 2px 1px 4px;
+        max-height: none !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #pickerBodyTrack.picker-grid-3 {
+        overflow-y: visible !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack.picker-grid-3 {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        padding: 2px 1px 4px;
+        max-height: none !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100% !important;
+        height: 52px;
+        padding: 4px;
+        border-radius: 10px;
+        text-align: center;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile.active {
+        background: rgba(34, 211, 238, 0.14);
+        box-shadow: 0 0 12px rgba(34, 211, 238, 0.22);
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art {
+        width: 100%;
+        height: 36px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art svg,
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art img {
+        height: 34px;
+        max-width: 100%;
+        object-fit: contain;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile-name,
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile-sub,
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-rec-badge {
+        display: none !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-tile {
+        height: 54px;
+        padding: 4px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-info-btn {
+        top: 2px;
+        right: 2px;
+        left: auto;
+        width: 15px;
+        height: 15px;
+        font-size: 8.5px;
+        opacity: 0.72;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-vibe-badge {
+        top: 2px;
+        left: 2px;
+        font-size: 5.5px;
+        padding: 0 2px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .pro-lock-badge {
+        top: 2px;
+        left: 2px;
+        font-size: 6px;
+        padding: 0 3px;
+        line-height: 1.35;
+      }
+    }
+
     /* Tablet / Desktop 2-Column Split Studio */
     @media (min-width: 820px) and (min-height: 581px) {
       body {
@@ -5471,520 +5685,118 @@
         grid-row: 3;
         align-self: end;
       }
-      .app-shell.picker-open #view-camera .cam-wrap {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto 1fr;
-      }
-      .app-shell.picker-open #view-camera .cam-vf-box {
-        grid-row: 2;
-      }
-      .app-shell.picker-open #view-camera .cam-top-plate {
-        grid-column: 1;
-        grid-row: 1;
-      }
-      .sheet-card {
-        max-width: 560px;
-        margin: 0 auto;
-        border-radius: 18px 18px 0 0;
-      }
-    }
-
-    /* Mobile Landscape SLR Grip (Left: Logo+Lens+Gear | Center: Full-Height Viewfinder | Right Top: Shutter) */
-    @media (orientation: landscape) and (max-height: 580px) {
-      .app-shell {
-        max-width: 100vw;
-        width: 100%;
-        height: 100%;
-        max-height: 100%;
-        border-left: none;
-        border-right: none;
-        padding-top: 0;
-        padding-left: env(safe-area-inset-left);
-        padding-right: env(safe-area-inset-right);
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) {
-        flex-direction: row;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) #view-camera {
-        flex: 1;
-        min-width: 0;
-        min-height: 0;
-        height: 100%;
-        overflow: hidden;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-wrap {
+      /* Tablet / Desktop: Option A+B 2-Column Clean Icon Picker + Persistent Shutter & Lens Barrel */
+      .app-shell[data-active-tab="camera"].picker-open {
         display: grid;
-        grid-template-columns: clamp(158px, 19vw, 180px) minmax(0, 1fr);
-        grid-template-rows: 26px minmax(0, 1fr) auto;
-        align-items: stretch;
-        justify-content: stretch;
-        height: 100%;
-        max-height: 100%;
-        overflow: hidden;
-        gap: 3px 6px;
-        padding: 3px 4px calc(3px + env(safe-area-inset-bottom));
+        grid-template-columns: minmax(0, 1fr) 356px;
+        grid-template-rows: 40px auto minmax(0, 1fr) auto;
+        gap: 8px 14px;
+        padding: 12px 16px 0;
+        background: #07080a;
       }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-top-plate {
+      .app-shell[data-active-tab="camera"].picker-open #view-camera.active,
+      .app-shell[data-active-tab="camera"].picker-open #view-camera .cam-wrap {
         display: contents;
       }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-plate-left {
+      .app-shell[data-active-tab="camera"].picker-open #view-camera .cam-vf-box {
         grid-column: 1;
-        grid-row: 1;
-        align-self: center;
-        justify-self: start;
-        gap: 6px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-mini-logo {
-        width: 26px;
-        height: 26px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-top-right {
-        grid-column: 2;
-        grid-row: 1;
-        align-self: start;
-        justify-self: end;
-        z-index: 8;
-        margin: 5px 6px 0 0;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-wind-lever {
-        height: 32px;
-        min-width: 66px;
-        padding: 0;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-wind-lever svg {
-        width: 66px;
-        height: 30px;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel {
-        grid-column: 1;
-        grid-row: 2;
-        align-self: stretch;
-        height: auto;
-        min-height: 0;
-        max-height: 100%;
-        overflow: hidden;
-        margin-bottom: 0;
-        flex-direction: row;
-        align-items: stretch;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-divider {
-        width: 1px;
-        height: auto;
-        background: linear-gradient(180deg, #11151d, #3c4353 50%, #11151d);
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .pns-mode-row {
-        flex-direction: column;
-        height: auto;
-        width: 72px;
-        flex-shrink: 0;
-        align-items: stretch;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .pns-mode-controls {
-        flex-direction: column;
-        justify-content: center;
-        padding: 4px;
-        gap: 4px;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .pns-mode-pills {
-        flex-direction: column;
-        width: 100%;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .pns-mode-btn {
-        width: 100%;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-ring,
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-ring[data-ring="focal"] {
-        flex: 1 1 0;
-        min-width: 0;
-        min-height: 0;
-        height: auto;
-        align-self: stretch;
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-tag {
-        width: 100%;
-        height: 21px;
-        border-right: none;
-        border-bottom: 1px solid rgba(255,255,255,0.1);
-        font-size: 6.5px;
-        letter-spacing: 0.2px;
-        padding: 0 2px;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-viewport {
-        flex: 1 1 0;
-        width: 100%;
-        height: auto;
-        min-height: 0;
-        cursor: ns-resize;
-        background: linear-gradient(90deg, #141820 0%, #0d1016 55%, #161a23 100%);
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-track {
-        left: 0;
-        right: 0;
-        top: 0;
-        bottom: auto;
-        width: auto;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-knurl-band {
-        top: -240px;
-        bottom: -240px;
-        left: auto;
-        right: auto;
-        width: 3.5px;
-        height: auto;
-        background: repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0 1px, rgba(0,0,0,0.75) 1px 4px);
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-knurl-band.top {
-        left: 0;
-        border-bottom: none;
-        border-right: 1px solid rgba(255,255,255,0.06);
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-knurl-band.bot {
-        right: 0;
-        border-top: none;
-        border-left: 1px solid rgba(0,0,0,0.65);
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-lock-curtain {
-        left: 3.5px;
-        right: 3.5px;
-        top: -240px;
-        bottom: auto;
-        width: auto;
-        border-right: none;
-        border-bottom: 1.5px solid rgba(239, 68, 68, 0.72);
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-dof-bracket {
-        left: 4px;
-        top: 50%;
-        width: 4.5px;
-        height: 24px;
-        max-width: none;
-        max-height: calc(100% - 8px);
-        transform: translateY(-50%);
-        border-left: 1px solid var(--cyan-border);
-        border-right: none;
-        border-top: 1.5px solid var(--cyan);
-        border-bottom: 1.5px solid var(--cyan);
-        background: linear-gradient(90deg, rgba(34, 211, 238, 0.22), transparent);
-        transition: height 0.08s ease-out, border-color 0.14s ease, opacity 0.14s ease;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-dof-bracket.is-af {
-        border-color: rgba(74, 222, 128, 0.85);
-        border-left-color: rgba(74, 222, 128, 0.45);
-        background: linear-gradient(90deg, rgba(74, 222, 128, 0.2), transparent);
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-tick {
-        left: auto;
-        right: 4px;
-        bottom: auto;
-        width: 4px;
-        height: 1px;
-        transform: translateY(-0.5px);
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-tick.half {
-        width: 5.5px;
-        height: 1px;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-tick.major {
-        width: 7px;
-        height: 1px;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-mark {
-        left: 45%;
-        transform: translate(-50%, -50%);
-        font-size: 9px;
-        padding: 1px 0;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-mark.minor {
-        font-size: 7.5px;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-shade {
-        background: linear-gradient(
-          180deg,
-          rgba(6, 8, 12, 0.92) 0%,
-          rgba(6, 8, 12, 0.36) 14%,
-          transparent 30%,
-          transparent 70%,
-          rgba(6, 8, 12, 0.36) 86%,
-          rgba(6, 8, 12, 0.92) 100%
-        );
-        box-shadow: inset 2px 0 4px rgba(0,0,0,0.65), inset -2px 0 4px rgba(0,0,0,0.65);
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-index {
-        top: 50%;
-        bottom: auto;
-        left: 0;
-        right: 0;
-        width: auto;
-        height: 1.5px;
-        transform: translateY(-50%);
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-index::before {
-        top: 50%;
-        left: 0;
-        transform: translateY(-50%);
-        border-top: 3.5px solid transparent;
-        border-bottom: 3.5px solid transparent;
-        border-left: 3.5px solid var(--cyan);
-        border-right: none;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-ring[data-ring="focus"].is-af .lens-ring-index::before {
-        border-top-color: transparent;
-        border-left-color: #4ade80;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-index::after {
-        top: 50%;
-        bottom: auto;
-        left: auto;
-        right: 0;
-        transform: translateY(-50%);
-        border-top: 3.5px solid transparent;
-        border-bottom: 3.5px solid transparent;
-        border-right: 3.5px solid var(--cyan);
-        border-left: none;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-ring[data-ring="focus"].is-af .lens-ring-index::after {
-        border-bottom-color: transparent;
-        border-right-color: #4ade80;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-val {
-        width: 100%;
-        height: 22px;
-        border-left: none;
-        border-top: 1px solid rgba(255,255,255,0.1);
-        font-size: 8px;
-        letter-spacing: -0.35px;
-        padding: 0 2px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-ring[data-ring="shutter"] .lens-ring-val {
-        font-size: 7.5px;
-        letter-spacing: -0.45px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio {
-        grid-column: 1;
-        grid-row: 3;
-        margin-bottom: 0;
-        align-self: end;
-        gap: 4px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card {
-        padding: 4px 4px;
-        gap: 1px;
-        border-radius: 7px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-tag {
-        font-size: 7px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-val {
-        font-size: 8.5px;
-        letter-spacing: -0.2px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-art {
-        display: none;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .card-step-btn {
-        width: 22px;
-        height: 20px;
-        font-size: 12px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-vf-box {
-        grid-column: 2;
-        grid-row: 1 / -1;
-        margin: 0;
-        align-self: stretch;
-        height: auto;
-        min-height: 0;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .vf-top-hud {
-        top: 5px;
-        left: 6px;
-        right: 88px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .vf-bottom-hud {
-        bottom: 5px;
-        left: 6px;
-        right: 6px;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .vf-ev-row {
-        width: auto;
-        flex: 1 1 auto;
-        min-width: 0;
-        justify-content: flex-start;
-        gap: 4px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .vf-ev-ruler-wrap {
-        width: 108px;
-        max-width: 118px;
-        padding: 1px 5px 3px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .vf-ev-ticks {
-        font-size: 7.5px;
-        margin-bottom: 1px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .vf-hud-meta-row {
-        width: auto;
-        flex-shrink: 0;
-        gap: 4px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .vf-badge-btn {
-        font-size: 8.5px;
-        padding: 2px 5px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .bottom-nav {
-        width: 74px;
+        grid-row: 1 / 4;
         height: 100%;
-        flex-shrink: 0;
-        display: grid;
-        grid-template-columns: 1fr;
-        grid-template-rows: 1fr auto 1fr;
-        justify-items: center;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 5px calc(6px + env(safe-area-inset-bottom));
-        border-top: none;
-        border-left: 1px solid #1b1f27;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .bnav-group-cam {
-        grid-row: 1;
-        align-self: start;
-        width: 100%;
-        height: 40px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .bnav-shutter {
-        grid-row: 2;
-        align-self: center;
+        min-height: 0;
         margin: 0;
       }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .bnav-group-lab {
-        grid-row: 3;
-        align-self: end;
-        width: 100%;
-        height: auto;
-        flex-direction: column;
-        margin-bottom: 2px;
+      .app-shell[data-active-tab="camera"].picker-open #view-camera .vf-bottom-hud {
+        display: flex;
       }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .bnav-roll-btn {
-        width: 100%;
-        height: 30px;
-        border-right: none;
-        border-bottom: 1px solid #212734;
-        border-radius: 9px 9px 0 0;
-        gap: 5px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .bnav-roll-lbl {
-        display: inline;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .bnav-roll-btn .roll-count-badge {
-        position: static;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .bnav-btn[data-tab="darkroom"] {
-        height: 31px;
-      }
-      .app-shell[data-active-tab="camera"] {
-        padding-left: env(safe-area-inset-left);
-        padding-right: env(safe-area-inset-right);
-      }
-      .app-shell[data-active-tab="camera"].picker-open {
-        flex-direction: row;
-      }
-      .app-shell[data-active-tab="camera"].picker-open #view-camera {
-        flex: 1 1 auto;
-        min-width: 0;
-        height: 100%;
-        overflow: hidden;
-      }
-      .app-shell[data-active-tab="camera"].picker-open .cam-wrap {
-        display: grid;
-        grid-template-columns: clamp(158px, 19vw, 180px) minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr);
-        align-items: stretch;
-        justify-content: stretch;
-        height: 100%;
-        max-height: 100%;
-        overflow: hidden;
-        padding: 3px 4px calc(3px + env(safe-area-inset-bottom));
-        gap: 3px 6px;
-      }
-      .app-shell[data-active-tab="camera"].picker-open .cam-top-plate,
-      .app-shell[data-active-tab="camera"].picker-open .picker-topbar-hint,
-      .app-shell[data-active-tab="camera"].picker-open #pickerLensBarrel {
-        display: none !important;
+      .app-shell[data-active-tab="camera"].picker-open #view-camera .cam-top-plate {
+        grid-column: 2;
+        grid-row: 1;
       }
       .app-shell[data-active-tab="camera"].picker-open #camLensBarrel {
         display: flex !important;
-        grid-column: 1;
-        grid-row: 1 / -1;
-        height: 100%;
-      }
-      .app-shell[data-active-tab="camera"].picker-open .cam-vf-box {
         grid-column: 2;
-        grid-row: 1 / -1;
-        margin: 0;
-        align-self: stretch;
-        height: auto;
-        min-height: 0;
+        grid-row: 2;
+        margin-bottom: 0;
+        align-self: start;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .bottom-nav {
+        display: grid !important;
+        grid-column: 1 / -1;
+        grid-row: 4;
+        margin: 4px -16px 0;
+        width: auto;
       }
       .app-shell[data-active-tab="camera"].picker-open .combo-dock-panel.open {
-        order: 0;
-        width: clamp(128px, 15.5vw, 150px);
-        flex: 0 0 clamp(128px, 15.5vw, 150px);
-        margin: 3px 4px calc(3px + env(safe-area-inset-bottom)) 0;
-        height: auto !important;
+        grid-column: 2;
+        grid-row: 3;
+        width: 100%;
+        height: 100% !important;
         max-height: 100% !important;
+        min-height: 0;
+        margin: 0;
         align-self: stretch;
-        display: flex !important;
-        flex-direction: column;
-        gap: 5px;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 32px;
+        grid-template-rows: 34px minmax(0, 1fr);
+        gap: 6px 5px;
         border: 1px solid #2b303c;
-        border-radius: 10px;
-        padding: 5px 6px;
+        border-radius: 12px;
+        padding: 8px;
         box-shadow: none;
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-topbar {
-        justify-content: space-between;
-        gap: 4px;
-        min-height: 22px;
+        grid-column: 2;
+        grid-row: 1;
+        justify-content: center;
+        align-items: center;
+        gap: 0;
+        min-height: 0;
+        height: 34px;
       }
-      .app-shell[data-active-tab="camera"].picker-open #clapperSceneLabel,
-      .app-shell[data-active-tab="camera"].picker-open .picker-saved-lbl {
-        display: none;
+      .app-shell[data-active-tab="camera"].picker-open .picker-topbar-left,
+      .app-shell[data-active-tab="camera"].picker-open .picker-topbar-hint,
+      .app-shell[data-active-tab="camera"].picker-open #pickerLensBarrel,
+      .app-shell[data-active-tab="camera"].picker-open #pickerSecCamera .picker-spec-bar,
+      .app-shell[data-active-tab="camera"].picker-open #pickerSecLens .picker-spec-bar,
+      .app-shell[data-active-tab="camera"].picker-open #pickerBodyMatchBar,
+      .app-shell[data-active-tab="camera"].picker-open #pickerInlineLensBox {
+        display: none !important;
       }
-      .app-shell[data-active-tab="camera"].picker-open .picker-topbar-left {
-        gap: 4px;
+      .app-shell[data-active-tab="camera"].picker-open .picker-topbar-right {
+        width: 100%;
+        height: 100%;
+        justify-content: center;
       }
-      .app-shell[data-active-tab="camera"].picker-open .picker-topbar .filter-chip {
-        min-width: 28px;
-        height: 22px;
-        padding: 0 6px !important;
+      .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet {
+        width: 32px;
+        height: 34px;
+        padding: 0 !important;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 10px !important;
-        border-radius: 7px;
+        font-size: 12px !important;
+        border-radius: 8px;
       }
       .app-shell[data-active-tab="camera"].picker-open .clapper-box {
-        flex-shrink: 0;
-        border-radius: 9px;
+        grid-column: 1;
+        grid-row: 1;
+        height: 34px;
+        border-radius: 8px;
       }
       .app-shell[data-active-tab="camera"].picker-open .clapper-stripes {
-        height: 4px;
+        display: none !important;
       }
       .app-shell[data-active-tab="camera"].picker-open .clapper-cols {
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        height: 100%;
       }
       .app-shell[data-active-tab="camera"].picker-open .clapper-col {
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 6px 2px;
-        min-height: 30px;
+        padding: 2px;
+        min-height: 0;
+        height: 100%;
         border-right: 1px solid #222630;
         border-bottom: none;
       }
@@ -5992,11 +5804,9 @@
         border-right: none;
       }
       .app-shell[data-active-tab="camera"].picker-open .clapper-col.active::after {
-        top: auto;
+        left: 20%;
+        right: 20%;
         bottom: 0;
-        left: 16%;
-        right: 16%;
-        width: auto;
         height: 2.5px;
         border-radius: 2px 2px 0 0;
       }
@@ -6008,58 +5818,63 @@
         display: inline-flex !important;
         align-items: center;
         justify-content: center;
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
         color: #94a3b8;
         transition: color 0.14s ease, transform 0.14s ease;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-col-ico svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+        flex-shrink: 0;
       }
       .app-shell[data-active-tab="camera"].picker-open .clapper-col.active .clapper-col-ico {
         color: var(--cyan-bright);
         transform: scale(1.06);
       }
-      .app-shell[data-active-tab="camera"].picker-open #pickerSecCamera .picker-spec-bar,
-      .app-shell[data-active-tab="camera"].picker-open #pickerSecLens .picker-spec-bar,
-      .app-shell[data-active-tab="camera"].picker-open #pickerBodyMatchBar {
-        display: none !important;
+      .app-shell[data-active-tab="camera"].picker-open .picker-section.active {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        min-height: 0;
       }
       .app-shell[data-active-tab="camera"].picker-open .filter-pills-wrap {
         flex-wrap: nowrap;
         overflow-x: auto;
         overflow-y: hidden;
         scrollbar-width: none;
-        gap: 3px;
-        margin-bottom: 4px;
+        gap: 4px;
+        margin-bottom: 6px;
         padding-bottom: 1px;
       }
       .app-shell[data-active-tab="camera"].picker-open .filter-pills-wrap::-webkit-scrollbar {
         display: none;
       }
-      .app-shell[data-active-tab="camera"].picker-open .filter-pills-wrap .filter-chip {
-        padding: 2px 6px;
-        font-size: 8px;
-      }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3,
       .app-shell[data-active-tab="camera"].picker-open #pickerBodyTrack.picker-grid-3,
-      .app-shell[data-active-tab="camera"].picker-open #pickerInlineLensTrack.picker-grid-3,
-      .app-shell[data-active-tab="camera"].picker-open #pickerLensTrack.picker-grid-3,
-      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack.picker-grid-3 {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 5px !important;
+      .app-shell[data-active-tab="camera"].picker-open #pickerLensTrack.picker-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
         padding: 2px 1px 4px;
         max-height: none !important;
       }
-      .app-shell[data-active-tab="camera"].picker-open #pickerBodyTrack.picker-grid-3,
-      .app-shell[data-active-tab="camera"].picker-open #pickerInlineLensTrack.picker-grid-3 {
+      .app-shell[data-active-tab="camera"].picker-open #pickerBodyTrack.picker-grid-3 {
         overflow-y: visible !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack.picker-grid-3 {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        padding: 2px 1px 4px;
+        max-height: none !important;
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile {
         display: flex;
         align-items: center;
         justify-content: center;
         width: 100% !important;
-        height: 46px;
+        height: 54px;
         padding: 4px;
-        border-radius: 9px;
+        border-radius: 10px;
         text-align: center;
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile.active {
@@ -6068,7 +5883,7 @@
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art {
         width: 100%;
-        height: 34px;
+        height: 36px;
         margin: 0;
         display: flex;
         align-items: center;
@@ -6076,28 +5891,26 @@
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art svg,
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art img {
-        height: 32px;
+        height: 34px;
         max-width: 100%;
         object-fit: contain;
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile-name,
-      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile-sub {
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile-sub,
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-rec-badge {
         display: none !important;
       }
       .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-tile {
-        height: 50px;
+        height: 54px;
         padding: 4px;
-      }
-      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-rec-badge {
-        display: none !important;
       }
       .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-info-btn {
         top: 2px;
         right: 2px;
         left: auto;
-        width: 14px;
-        height: 14px;
-        font-size: 8px;
+        width: 15px;
+        height: 15px;
+        font-size: 8.5px;
         opacity: 0.72;
       }
       .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-vibe-badge {
@@ -6106,92 +5919,212 @@
         font-size: 5.5px;
         padding: 0 2px;
       }
-      .app-shell[data-active-tab="camera"].picker-open #pickerInlineLensBox {
-        margin-top: 6px !important;
-        padding-top: 6px !important;
+      .app-shell[data-active-tab="camera"].picker-open .pro-lock-badge {
+        top: 2px;
+        left: 2px;
+        font-size: 6px;
+        padding: 0 3px;
+        line-height: 1.35;
       }
-      .app-shell[data-active-tab="camera"].picker-open #pickerInlineLensTrack.picker-grid-3 {
-        max-height: none !important;
+      .sheet-card {
+        max-width: 560px;
+        margin: 0 auto;
+        border-radius: 18px 18px 0 0;
       }
+    }
 
-      /* Mobile Landscape Darkroom Studio + Sheets + PWA Banner */
-      .app-shell[data-active-tab="darkroom"] {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 72px;
-        grid-template-rows: 36px minmax(0, 1fr);
+    /* Mobile Landscape: Keep exact same button positions as Portrait, only expand frame from portrait to landscape */
+    @media (orientation: landscape) and (max-height: 580px) {
+      .app-shell {
+        max-width: 100vw;
+        width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-left: none;
+        border-right: none;
+        padding-top: 0;
         padding-left: env(safe-area-inset-left);
         padding-right: env(safe-area-inset-right);
       }
-      .app-shell[data-active-tab="darkroom"] .topbar {
-        grid-column: 1;
-        grid-row: 1;
-        height: 36px;
-        padding: 0 10px;
+      .cam-wrap {
+        padding: 3px 10px 4px;
       }
-      .app-shell[data-active-tab="darkroom"] #view-darkroom.active {
-        grid-column: 1;
-        grid-row: 2;
-        display: flex;
-        flex-direction: row;
-        min-height: 0;
-        overflow: hidden;
-      }
-      .app-shell[data-active-tab="darkroom"] #view-darkroom .stage-area {
-        flex: 1 1 auto;
-        min-width: 0;
-        min-height: 0;
-        justify-content: space-between;
-      }
-      .app-shell[data-active-tab="darkroom"] #view-darkroom .stage-photo-slot {
-        flex: 1 1 auto;
-        align-items: center;
-        padding: 6px 10px;
-      }
-      .app-shell[data-active-tab="darkroom"] #view-darkroom .canvas-stack,
-      .app-shell[data-active-tab="darkroom"] #view-darkroom #previewCanvas,
-      .app-shell[data-active-tab="darkroom"] #view-darkroom #originalOverlayCanvas {
-        max-height: 100%;
-      }
-      .app-shell[data-active-tab="darkroom"] #view-darkroom .lab-panel-dock {
-        width: clamp(256px, 34vw, 316px);
-        flex: 0 0 clamp(256px, 34vw, 316px);
-        border-left: 1px solid #1e222b;
-      }
-      .app-shell[data-active-tab="darkroom"] #view-darkroom .lab-panel-tabs {
+      .cam-top-plate {
         height: 30px;
       }
-      .app-shell[data-active-tab="darkroom"] #view-darkroom .lab-panel-body {
-        padding: 6px 8px 8px;
+      .cam-mini-logo {
+        width: 24px;
+        height: 24px;
+      }
+      .cam-wind-lever {
+        height: 30px;
+        min-width: 64px;
+      }
+      .cam-wind-lever svg {
+        width: 64px;
+        height: 28px;
+      }
+      .cam-vf-box {
+        margin: 2px 0 3px;
+      }
+      .vf-top-hud {
+        top: 4px;
+        left: 6px;
+      }
+      .vf-bottom-hud {
+        bottom: 4px;
+        left: 6px;
+        right: 6px;
+        gap: 3px;
+      }
+      .vf-bottom-hud .vf-badge-btn {
+        font-size: 8.5px;
+        padding: 2px 5px;
+      }
+      .vf-slr-bottom-bezel {
+        height: 22px;
+        padding: 1px 6px 2px;
+      }
+      .vf-dp1-readout {
+        gap: 6px;
+        height: 18px;
+      }
+      .vf-dp1-ap-wrap,
+      .vf-dp1-spd-wrap {
+        min-width: 22px;
+      }
+      .vf-slr-aperture,
+      .vf-slr-shutter {
+        font-size: 10px;
+      }
+      .vf-dp1-meter-svg {
+        width: 48px;
+        height: 16px;
+      }
+      .cam-barrel-pill {
+        padding: 4px 10px;
+        margin-bottom: 3px;
+        font-size: 9.5px;
+        border-radius: 8px;
+      }
+      #camLensBarrel.is-expanded {
+        margin-bottom: 3px;
+      }
+      #camLensBarrel.is-expanded .lens-barrel-ring {
+        height: 22px;
+      }
+      #camLensBarrel.is-expanded .lens-barrel-ring[data-ring="focal"] {
+        height: 19px;
+      }
+      #camComboTrio {
+        gap: 6px;
+      }
+      #camComboTrio .combo-card {
+        min-height: 38px;
+        padding: 3px 6px;
+        gap: 1px;
+      }
+      #camComboTrio .combo-card-nav-row .combo-card-art {
+        height: 18px;
+      }
+      #camComboTrio .combo-card-nav-row .combo-card-art svg,
+      #camComboTrio .combo-card-nav-row .combo-card-art img {
+        height: 17px;
+      }
+      #camComboTrio .combo-card-val {
+        font-size: 9.5px;
+      }
+      .bottom-nav {
+        height: calc(52px + env(safe-area-inset-bottom));
+        padding: 2px 12px calc(2px + env(safe-area-inset-bottom));
+        grid-template-columns: minmax(0, 124px) auto minmax(0, 124px);
+      }
+      .bnav-group {
+        height: 34px;
+      }
+      .bnav-shutter {
+        width: 44px;
+        height: 44px;
+        margin-top: -2px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .combo-dock-panel.open {
+        width: calc(100% - 16px);
+        margin: 0 8px 3px;
+        max-height: clamp(128px, 38dvh, 164px) !important;
+        grid-template-columns: minmax(0, 1fr) 30px;
+        grid-template-rows: 30px minmax(0, 1fr);
+        gap: 4px 5px;
+        padding: 5px 8px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #pickerLensBarrel {
+        display: none !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-topbar,
+      .app-shell[data-active-tab="camera"].picker-open .clapper-box,
+      .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet {
+        height: 30px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet {
+        width: 30px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-section.active {
+        grid-row: 2;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .filter-pills-wrap {
+        margin-bottom: 4px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerBodyTrack.picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerLensTrack.picker-grid-3 {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack.picker-grid-3 {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile,
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-tile {
+        height: 44px;
+        padding: 3px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art {
+        height: 30px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art svg,
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art img {
+        height: 28px;
+      }
+
+      /* Mobile Landscape Darkroom: keep same top/bottom button positions, compact photo height */
+      .topbar {
+        height: 34px;
+        padding: 0 12px;
+      }
+      #view-darkroom .stage-photo-slot {
+        padding: 4px 10px 2px;
+      }
+      #view-darkroom .canvas-stack,
+      #view-darkroom #previewCanvas,
+      #view-darkroom #originalOverlayCanvas {
+        max-height: clamp(104px, 31dvh, 170px);
+      }
+      #view-darkroom .lab-panel-tabs {
+        height: 30px;
+      }
+      #view-darkroom .lab-panel-body {
+        padding: 6px 10px 8px;
       }
       .app-shell[data-active-tab="darkroom"] .bottom-nav {
-        grid-column: 2;
-        grid-row: 1 / -1;
-        width: 72px;
-        height: 100%;
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto auto;
-        align-content: center;
-        gap: 10px;
-        padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
-        border-top: none;
-        border-left: 1px solid #1b1f27;
+        height: calc(42px + env(safe-area-inset-bottom));
       }
       .app-shell[data-active-tab="darkroom"] .bnav-btn[data-tab="darkroom"],
       .app-shell[data-active-tab="darkroom"] .bnav-roll-btn,
       .app-shell[data-active-tab="darkroom"] .bnav-group-cam {
-        width: 100%;
-        height: 46px;
-        padding: 0 4px;
-        gap: 3px;
-      }
-      .app-shell[data-active-tab="darkroom"] .bnav-roll-btn {
-        flex-direction: column;
-        justify-content: center;
-        line-height: 1.05;
-        font-size: 9.5px;
+        height: 32px;
       }
       .sheet-card {
-        max-height: 92dvh;
+        max-height: 88dvh;
         max-width: min(92vw, 680px);
         margin: 0 auto;
         padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
@@ -6341,6 +6274,11 @@
       color: #f3d28a;
       border: 1px solid rgba(212, 168, 83, 0.6);
       pointer-events: none;
+    }
+    .lab-gear-grid-2 .pro-lock-badge {
+      left: auto;
+      right: 5px;
+      top: 4px;
     }
     .cam-settings-btn {
       width: 24px;
@@ -7177,7 +7115,7 @@
         <div class="clapper-cols">
           <button class="clapper-col active" data-picker-tab="camera" type="button" aria-label="Body">
             <span class="clapper-col-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="17" height="17" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 6.5h3.2l1.6-2.5h6.4l1.6 2.5H21a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 21 18H3a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 3 6.5z"/>
                 <circle cx="12" cy="12" r="3.4"/>
                 <circle cx="17.8" cy="9.2" r="0.75" fill="currentColor" stroke="none"/>
@@ -7191,7 +7129,7 @@
           </button>
           <button class="clapper-col" data-picker-tab="lens" type="button" aria-label="Lens">
             <span class="clapper-col-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="8.5"/>
                 <circle cx="12" cy="12" r="5.2" stroke-opacity="0.85"/>
                 <circle cx="12" cy="12" r="2.2" fill="currentColor" fill-opacity="0.25"/>
@@ -7206,7 +7144,7 @@
           </button>
           <button class="clapper-col film-col" data-picker-tab="film" type="button" aria-label="Film">
             <span class="clapper-col-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="4" y="6" width="9" height="13" rx="1.6"/>
                 <path d="M6.5 6V3.8h4V6"/>
                 <path d="M13 8.5h6.2a1.2 1.2 0 0 1 1.2 1.2v5.6a1.2 1.2 0 0 1-1.2 1.2H13"/>
@@ -7483,18 +7421,18 @@
           <span style="font-size:10.5px;color:#94a3b8;font-family:var(--mono);" id="proActiveKeyLabel"></span>
         </div>
         <div class="pro-feature-list" id="proFeatureList">
-          <div>✓ <strong>Mua lẻ từng cuộn film:</strong> Chỉ <strong>25.000đ ($0.99)</strong> / cuộn vĩnh viễn</div>
-          <div>✓ <strong>Gói Full Pro (99.000đ / $3.99):</strong> Mở toàn bộ 50+ cuộn film &amp; 6 dòng máy</div>
+          <div>✓ <strong>Mua lẻ cuộn film / tính năng:</strong> Chỉ <strong>25.000đ ($0.99)</strong> (Film lẻ hoặc Lens Zoom SLR)</div>
+          <div>✓ <strong>Gói Full Pro (100.000đ / $3.99):</strong> Mở toàn bộ 50+ cuộn film, 6 dòng máy &amp; Lens Zoom SLR</div>
           <div>✓ <strong>6 cuộn cơ bản miễn phí:</strong> Gold 200, ColorPlus 200, Ultramax 400, Fuji C200, Superia 400, HP5</div>
         </div>
         <div style="display:grid;gap:8px;margin-bottom:10px;" id="proBuyButtonsWrap">
-          <a class="btn-pill btn-brass" id="btnBuySingleRoll" href="./vietqr.html?amount=25000" style="height:38px;justify-content:center;font-size:12px;text-decoration:none;display:none;">🎞 Mua riêng cuộn này — 25.000đ ($0.99)</a>
-          <a class="btn-pill btn-ghost" id="btnBuyFullPro" href="./vietqr.html?amount=99000" style="height:36px;justify-content:center;font-size:12px;text-decoration:none;">✦ Mở toàn bộ 50+ Film &amp; Máy — 99.000đ ($3.99)</a>
+          <a class="btn-pill btn-brass" id="btnBuySingleRoll" href="./vietqr.html?amount=25000" style="height:38px;justify-content:center;font-size:12px;text-decoration:none;display:none;">🎞 Mua riêng mục này — 25.000đ ($0.99)</a>
+          <a class="btn-pill btn-ghost" id="btnBuyFullPro" href="./vietqr.html?amount=100000" style="height:36px;justify-content:center;font-size:12px;text-decoration:none;">✦ Mở toàn bộ 50+ Film, Máy &amp; Lens Zoom — 100.000đ ($3.99)</a>
         </div>
         <div class="export-caption-box" style="margin-bottom:8px;">
-          <label class="export-caption-lbl" for="proKeyInput" id="proKeyInputLabel">Nhập mã kích hoạt (TLAB-ROLL-... hoặc TLAB-PRO-...)</label>
+          <label class="export-caption-lbl" for="proKeyInput" id="proKeyInputLabel">Nhập mã kích hoạt (TLAB-PRO-..., TLAB-ROLL-... hoặc TLAB-FEAT-...)</label>
           <div class="pro-key-row">
-            <input type="text" id="proKeyInput" class="export-caption-input" maxlength="48" placeholder="TLAB-ROLL-XXXX-XXXX / TLAB-PRO-XXXX-XXXX" autocomplete="off" style="flex:1;text-transform:uppercase;font-family:var(--mono);" />
+            <input type="text" id="proKeyInput" class="export-caption-input" maxlength="48" placeholder="TLAB-PRO-XXXX-XXXX / TLAB-FEAT-XXXX-XXXX" autocomplete="off" style="flex:1;text-transform:uppercase;font-family:var(--mono);" />
             <button class="btn-pill btn-brass" id="btnActivateProKey" type="button" style="height:34px;padding:0 14px;font-size:12px;">Kích hoạt</button>
           </div>
           <div class="pro-key-msg" id="proKeyMsg"></div>
@@ -10158,6 +10096,142 @@
       localStorage.setItem('tees_lab_recipes_v1', JSON.stringify(state.recipes));
     } catch (e) { return; }
   }
+  const PRO_STORAGE_KEY = 'tlab_pro_license_v1';
+  const UNLOCKED_FILMS_KEY = 'tlab_unlocked_films_v1';
+  const UNLOCKED_FEATURES_KEY = 'tlab_unlocked_features_v1';
+  const SLR_ZOOM_FEATURE_ID = 'slr-zoom';
+  const PRO_FEATURES = {
+    [SLR_ZOOM_FEATURE_ID]: {
+      id: SLR_ZOOM_FEATURE_ID,
+      nameVi: 'Lens Zoom SLR (28-70mm f/2.8)',
+      nameEn: 'SLR Zoom Lens (28-70mm f/2.8)',
+      icon: '🔭',
+      priceVnd: 25000,
+      priceUsd: '$0.99'
+    }
+  };
+  const PRO_BODY_IDS = new Set(['hasselblad-500cm', 'half-frame', 'instax']);
+  const FREE_FILM_IDS = new Set([
+    'kodak-gold-200',
+    'kodak-colorplus-200',
+    'kodak-ultramax-400',
+    'fuji-c200',
+    'fuji-superia-400',
+    'ilford-hp5'
+  ]);
+
+  function getProLicense() {
+    try {
+      const raw = localStorage.getItem(PRO_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.active ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getUnlockedFilmIds() {
+    try {
+      const raw = localStorage.getItem(UNLOCKED_FILMS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function unlockFilmId(filmId) {
+    if (!filmId) return;
+    const set = getUnlockedFilmIds();
+    set.add(filmId);
+    try { localStorage.setItem(UNLOCKED_FILMS_KEY, JSON.stringify([...set])); } catch (_) {}
+  }
+
+  function getUnlockedFeatureIds() {
+    try {
+      const raw = localStorage.getItem(UNLOCKED_FEATURES_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function unlockFeatureId(featureId) {
+    if (!featureId) return;
+    const set = getUnlockedFeatureIds();
+    set.add(featureId);
+    try { localStorage.setItem(UNLOCKED_FEATURES_KEY, JSON.stringify([...set])); } catch (_) {}
+  }
+
+  function isProUnlocked() {
+    return Boolean(getProLicense()?.active);
+  }
+
+  function isBodyProLocked(bodyId) {
+    return PRO_BODY_IDS.has(bodyId) && !isProUnlocked();
+  }
+
+  function isFilmProLocked(filmId) {
+    if (isProUnlocked()) return false;
+    if (FREE_FILM_IDS.has(filmId)) return false;
+    return !getUnlockedFilmIds().has(filmId);
+  }
+
+  function isFeatureProLocked(featureId) {
+    if (!featureId) return false;
+    if (isProUnlocked()) return false;
+    return !getUnlockedFeatureIds().has(featureId);
+  }
+
+  function getLensFeatureId(bodyId, lensOrId) {
+    const id = typeof lensOrId === 'string' ? lensOrId : lensOrId?.id;
+    const isZoom = typeof lensOrId === 'object' && lensOrId !== null
+      ? !!lensOrId.isZoom
+      : (bodyId === 'slr' && id === '28-70mm');
+    if (bodyId === 'slr' && isZoom) return SLR_ZOOM_FEATURE_ID;
+    return null;
+  }
+
+  function isLensProLocked(bodyId, lensOrId) {
+    const featId = getLensFeatureId(bodyId, lensOrId);
+    return featId ? isFeatureProLocked(featId) : false;
+  }
+
+  function enforceUnlockedGearState() {
+    let changed = false;
+    if (isBodyProLocked(state.bodyId)) {
+      state.bodyId = 'slr';
+      changed = true;
+    }
+    const mode = VIEWFINDER_MODES.find(m => m.id === state.bodyId) || VIEWFINDER_MODES[0];
+    const focals = getModeFocals(mode.id);
+    const curLens = focals.find(f => f.id === state.lensId);
+    if (!curLens || isLensProLocked(mode.id, curLens)) {
+      const fallback = focals.find(f => f.id === mode.defaultFocalId && !isLensProLocked(mode.id, f))
+        || focals.find(f => !isLensProLocked(mode.id, f))
+        || focals[0];
+      if (fallback) {
+        state.lensId = fallback.id;
+        state.lensFocalMm = fallback.mm || 50;
+        state.lensAperture = getDefaultApertureForLens(fallback);
+        changed = true;
+      }
+    }
+    if (isFilmProLocked(state.filmId)) {
+      const compatible = getCompatibleFilmsForBody(mode.id);
+      const fallbackFilm = compatible.find(f => !isFilmProLocked(f.id))
+        || FILM_STOCKS.find(f => !isFilmProLocked(f.id))
+        || FILM_STOCKS[0];
+      if (fallbackFilm) {
+        state.filmId = fallbackFilm.id;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   function applyAppSnapshot(snapshot) {
     if (!snapshot || snapshot.v !== 1) return false;
     const settings = snapshot.settings || {};
@@ -10185,6 +10259,7 @@
     }
     state.bodyId = migrateModeId(state.bodyId);
     state.lensId = migrateFocalId(state.bodyId, state.lensId);
+    enforceUnlockedGearState();
     const activeFocals = getModeFocals(state.bodyId);
     const activeLens = activeFocals.find(f => f.id === state.lensId) || activeFocals[0];
     const zMin = activeLens.zoomMin || 35;
@@ -12201,6 +12276,7 @@
         btn.type = 'button';
         btn.dataset.id = m.id;
         btn.className = `picker-tile${locked ? ' is-pro-locked' : ''}`;
+        btn.title = `${m.name} · ${m.formatLabel}`;
         btn.innerHTML = `
           ${locked ? '<span class="pro-lock-badge">🔒 PRO</span>' : ''}
           <div class="combo-card-art">${renderBodyArt(m.id, m.name)}</div>
@@ -12225,11 +12301,13 @@
         inlineLensTrack.dataset.mode = body.id;
         inlineLensTrack.innerHTML = '';
         focals.forEach(f => {
+          const locked = isLensProLocked(body.id, f);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.dataset.id = f.id;
-          btn.className = 'picker-tile';
+          btn.className = `picker-tile${locked ? ' is-pro-locked' : ''}`;
           btn.innerHTML = `
+            ${locked ? `<span class="pro-lock-badge">${getAppLang() === 'en' ? '🔒 $0.99' : '🔒 25k'}</span>` : ''}
             <div class="combo-card-art">${svgFocalBadge(f)}</div>
             <span class="picker-tile-name">${escapeHtml(f.label)}</span>
             <span class="picker-tile-sub">${escapeHtml(f.tileSub || f.meta)}</span>
@@ -12263,11 +12341,14 @@
       lensTrack.innerHTML = '';
       visibleFocals.forEach(f => {
         const isRec = recLensSet.has(f.id);
+        const locked = isLensProLocked(body.id, f);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.dataset.id = f.id;
-        btn.className = 'picker-tile';
+        btn.className = `picker-tile${locked ? ' is-pro-locked' : ''}`;
+        btn.title = `${f.label} · ${f.tileSub || f.meta}`;
         btn.innerHTML = `
+          ${locked ? `<span class="pro-lock-badge">${getAppLang() === 'en' ? '🔒 $0.99' : '🔒 25k'}</span>` : ''}
           <div class="combo-card-art">${svgFocalBadge(f)}</div>
           <span class="picker-tile-name">${escapeHtml(f.label)}</span>
           <span class="picker-tile-sub">${escapeHtml(f.tileSub || f.meta)}</span>
@@ -12332,6 +12413,7 @@
         btn.tabIndex = 0;
         btn.dataset.id = f.id;
         btn.className = `picker-tile${isRec ? ' is-rec' : ''}${locked ? ' is-pro-locked' : ''}`;
+        btn.title = `${f.name} · ${f.subtitle}`;
         const badgeHtml = isRec
           ? '<span class="picker-rec-badge" title="Popular & Recommended film">★ Best</span>'
           : '';
@@ -12537,11 +12619,13 @@
           labInGrid.dataset.mode = body.id;
           labInGrid.innerHTML = '';
           focals.forEach(f => {
+            const locked = isLensProLocked(body.id, f);
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.dataset.id = f.id;
-            btn.className = 'picker-tile';
+            btn.className = `picker-tile${locked ? ' is-pro-locked' : ''}`;
             btn.innerHTML = `
+              ${locked ? `<span class="pro-lock-badge">${getAppLang() === 'en' ? '🔒 $0.99' : '🔒 25k'}</span>` : ''}
               <div class="combo-card-art">${svgFocalBadge(f)}</div>
               <div class="lab-lens-txt">
                 <span class="picker-tile-name">${escapeHtml(f.label)}</span>
@@ -12594,11 +12678,13 @@
         const gridEl = dd.querySelector('#labGearLensGrid');
         visibleFocals.forEach(f => {
           const isRec = recLensSet.has(f.id);
+          const locked = isLensProLocked(body.id, f);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.dataset.id = f.id;
-          btn.className = 'picker-tile';
+          btn.className = `picker-tile${locked ? ' is-pro-locked' : ''}`;
           btn.innerHTML = `
+            ${locked ? `<span class="pro-lock-badge">${getAppLang() === 'en' ? '🔒 $0.99' : '🔒 25k'}</span>` : ''}
             <div class="combo-card-art">${svgFocalBadge(f)}</div>
             <div class="lab-lens-txt">
               <span class="picker-tile-name">${escapeHtml(f.label)}</span>
@@ -12893,6 +12979,27 @@
         const fId = migrateFocalId(mId, r.lensId);
         const modeFocals = getModeFocals(mId);
         const matchedFocal = modeFocals.find(f => f.id === fId) || modeFocals[0];
+        if (isBodyProLocked(mId)) {
+          openProLicenseSheet(null, null);
+          showToast(getAppLang() === 'en' ? '✦ This camera body is part of T-Lab Pro' : '✦ Dòng máy này thuộc gói T-Lab Pro');
+          return;
+        }
+        if (isLensProLocked(mId, matchedFocal)) {
+          openProLicenseSheet(null, getLensFeatureId(mId, matchedFocal));
+          showToast(getAppLang() === 'en'
+            ? `🔭 ${matchedFocal.label}: $0.99 feature or unlock all with Pro`
+            : `🔭 ${matchedFocal.label}: 25.000đ mở tính năng hoặc mở tất cả với Pro`);
+          return;
+        }
+        if (isFilmProLocked(r.filmId)) {
+          openProLicenseSheet(r.filmId);
+          const fObj = FILM_STOCKS.find(x => x.id === r.filmId);
+          const fName = fObj ? fObj.name : r.filmId;
+          showToast(getAppLang() === 'en'
+            ? `🎞 ${fName}: $0.99 / roll or unlock all with Pro`
+            : `🎞 ${fName}: 25.000đ / cuộn hoặc mở tất cả với Pro`);
+          return;
+        }
         const zMinR = matchedFocal.zoomMin || 24;
         const zMaxR = matchedFocal.zoomMax || 200;
         const nextZoomMm = Number.isFinite(Number(r.zoomFocalMm))
@@ -13225,60 +13332,6 @@
     state.recentFilmIds = [filmId, ...cur].slice(0, 5);
   }
 
-  const PRO_STORAGE_KEY = 'tlab_pro_license_v1';
-  const UNLOCKED_FILMS_KEY = 'tlab_unlocked_films_v1';
-  const PRO_BODY_IDS = new Set(['hasselblad-500cm', 'half-frame', 'instax']);
-  const FREE_FILM_IDS = new Set([
-    'kodak-gold-200',
-    'kodak-colorplus-200',
-    'kodak-ultramax-400',
-    'fuji-c200',
-    'fuji-superia-400',
-    'ilford-hp5'
-  ]);
-
-  function getProLicense() {
-    try {
-      const raw = localStorage.getItem(PRO_STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      return parsed && parsed.active ? parsed : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function getUnlockedFilmIds() {
-    try {
-      const raw = localStorage.getItem(UNLOCKED_FILMS_KEY);
-      const arr = raw ? JSON.parse(raw) : [];
-      return new Set(Array.isArray(arr) ? arr : []);
-    } catch (_) {
-      return new Set();
-    }
-  }
-
-  function unlockFilmId(filmId) {
-    if (!filmId) return;
-    const set = getUnlockedFilmIds();
-    set.add(filmId);
-    try { localStorage.setItem(UNLOCKED_FILMS_KEY, JSON.stringify([...set])); } catch (_) {}
-  }
-
-  function isProUnlocked() {
-    return Boolean(getProLicense()?.active);
-  }
-
-  function isBodyProLocked(bodyId) {
-    return PRO_BODY_IDS.has(bodyId) && !isProUnlocked();
-  }
-
-  function isFilmProLocked(filmId) {
-    if (isProUnlocked()) return false;
-    if (FREE_FILM_IDS.has(filmId)) return false;
-    return !getUnlockedFilmIds().has(filmId);
-  }
-
   function selectFilmStock(filmId) {
     if (isFilmProLocked(filmId)) {
       openProLicenseSheet(filmId);
@@ -13304,6 +13357,14 @@
     const focals = getModeFocals(modeId);
     const prevLens = focals.find(f => f.id === state.lensId);
     const matched = focals.find(f => f.id === focalId) || focals[0];
+    if (isLensProLocked(modeId, matched)) {
+      const featId = getLensFeatureId(modeId, matched);
+      openProLicenseSheet(null, featId);
+      showToast(getAppLang() === 'en'
+        ? `🔭 ${matched.label}: $0.99 feature or unlock all with Pro`
+        : `🔭 ${matched.label}: 25.000đ mở tính năng hoặc mở tất cả với Pro`);
+      return;
+    }
     state.lensId = matched.id;
     if (matched.isZoom) {
       const zMin = matched.zoomMin || 24;
@@ -13387,8 +13448,11 @@
     if (mode.id === 'instax') state.frameType = 'polaroid';
     else if (state.frameType === 'polaroid') state.frameType = 'darkroom-white';
     const focals = getModeFocals(mode.id);
-    const keepCurrent = focals.find(f => f.id === state.lensId);
-    const nextFocal = keepCurrent || focals.find(f => f.id === mode.defaultFocalId) || focals[0];
+    const keepCurrent = focals.find(f => f.id === state.lensId && !isLensProLocked(mode.id, f));
+    const nextFocal = keepCurrent
+      || focals.find(f => f.id === mode.defaultFocalId && !isLensProLocked(mode.id, f))
+      || focals.find(f => !isLensProLocked(mode.id, f))
+      || focals[0];
     state.lensId = nextFocal.id;
     if (nextFocal.isZoom) {
       const zMin = nextFocal.zoomMin || 24;
@@ -14248,16 +14312,18 @@
   function syncVfZoomModeBtn(body, lens) {
     const zoomBtn = document.getElementById('btnVfZoomModeToggle');
     if (!zoomBtn) return;
-    const zooms = getModeFocals(body?.id || state.bodyId).filter(f => f.isZoom);
+    const bodyId = body?.id || state.bodyId;
+    const zooms = getModeFocals(bodyId).filter(f => f.isZoom);
     if (!zooms.length) {
       zoomBtn.style.display = 'none';
       return;
     }
     zoomBtn.style.display = '';
-    zoomBtn.classList.toggle('active', !!lens?.isZoom);
-    zoomBtn.textContent = lens?.isZoom
+    const locked = isLensProLocked(bodyId, zooms[0]);
+    zoomBtn.classList.toggle('active', !!lens?.isZoom && !locked);
+    zoomBtn.textContent = (lens?.isZoom && !locked)
       ? (lens.short || `${Math.round(lens.mm || state.zoomFocalMm || 50)}mm`)
-      : (zooms[0].short || 'ZOOM');
+      : (locked ? '🔒 ZOOM' : (zooms[0].short || 'ZOOM'));
   }
 
   const barrelWidgets = [];
@@ -15614,20 +15680,13 @@
     if (bw > 20 && bh > 20) {
       const topHud = box.querySelector('.vf-top-hud');
       const botHud = box.querySelector('.vf-bottom-hud');
-      const topReserve = topHud ? (topHud.offsetHeight + (isMobileLandscape ? 7 : 12)) : 8;
-      const rawBotReserve = botHud ? (botHud.offsetHeight + (isMobileLandscape ? 6 : 10)) : (isMobileLandscape ? 34 : 82);
-      const botReserve = isMobileLandscape ? Math.max(rawBotReserve, 32) : Math.max(rawBotReserve, 34);
-      const availH = Math.max(120, bh - topReserve - botReserve);
+      const topReserve = topHud ? (topHud.offsetHeight + (isMobileLandscape ? 4 : 12)) : 8;
+      const rawBotReserve = botHud ? (botHud.offsetHeight + (isMobileLandscape ? 4 : 10)) : (isMobileLandscape ? 26 : 82);
+      const botReserve = isMobileLandscape ? Math.max(rawBotReserve, 24) : Math.max(rawBotReserve, 34);
+      const availH = Math.max(72, bh - topReserve - botReserve);
       const bezelW = 0;
-      const bezelH = isSlrF2 ? 28 : (isPns35Ti ? 32 : 0);
-      const shellEl = isMobileLandscape ? document.querySelector('.app-shell') : null;
-      const shellCS = shellEl ? getComputedStyle(shellEl) : null;
-      const shellInnerW = shellEl
-        ? Math.max(240, shellEl.clientWidth - (parseFloat(shellCS.paddingLeft) || 0) - (parseFloat(shellCS.paddingRight) || 0))
-        : (window.innerWidth || bw);
-      const steadyMaxW = isMobileLandscape
-        ? Math.min(bw, Math.max(240, shellInnerW - 180 - 150 - 14))
-        : bw;
+      const bezelH = isSlrF2 ? (isMobileLandscape ? 22 : 28) : (isPns35Ti ? (isMobileLandscape ? 24 : 32) : 0);
+      const steadyMaxW = bw;
       let w = steadyMaxW;
       let photoW = Math.max(80, w - bezelW);
       let photoH = photoW / targetRatio;
@@ -18227,6 +18286,7 @@
       if (state.camLiveEnabled) startRealCamera();
       resetCameraIdleTimer();
     } else {
+      if (typeof comboSheet !== 'undefined' && comboSheet?.classList.contains('open')) closeComboPicker();
       resetPnsTransientState();
       cancelOverlayCameraSleep();
       window.clearTimeout(camIdleTimer);
@@ -19050,9 +19110,18 @@
   function applyRecommendedPairForBody() {
     const mode = VIEWFINDER_MODES.find(m => m.id === state.bodyId) || VIEWFINDER_MODES[0];
     const focals = getModeFocals(mode.id);
-    const recLensId = mode.recLenses?.[0] || mode.defaultFocalId;
-    const recLens = focals.find(f => f.id === recLensId) || focals[0];
-    const recFilmId = recLens?.recFilms?.[0] || mode.recFilms?.[0] || FILM_STOCKS[0].id;
+    const recLensId = mode.recLenses?.find(id => {
+      const fObj = focals.find(f => f.id === id);
+      return fObj && !isLensProLocked(mode.id, fObj);
+    }) || mode.defaultFocalId;
+    const recLens = focals.find(f => f.id === recLensId && !isLensProLocked(mode.id, f))
+      || focals.find(f => !isLensProLocked(mode.id, f))
+      || focals[0];
+    const recFilmId = (recLens?.recFilms || []).find(id => !isFilmProLocked(id))
+      || (mode.recFilms || []).find(id => !isFilmProLocked(id))
+      || getCompatibleFilmsForBody(mode.id).find(f => !isFilmProLocked(f.id))?.id
+      || FILM_STOCKS.find(f => !isFilmProLocked(f.id))?.id
+      || FILM_STOCKS[0].id;
     const recFilm = FILM_STOCKS.find(f => f.id === recFilmId) || FILM_STOCKS[0];
     if (recLens) {
       state.lensId = recLens.id;
@@ -20193,6 +20262,11 @@
           if (Math.abs(scale - 1) < 0.12) return;
           const desiredMm = vfPinchStartMm * scale;
           const bestZoom = zooms.find(z => desiredMm >= (z.zoomMin || 24) && desiredMm <= (z.zoomMax || 70)) || zooms[0];
+          if (isLensProLocked(state.bodyId, bestZoom)) {
+            vfPinchStartDist = 0;
+            selectFocalOption(bestZoom.id);
+            return;
+          }
           selectFocalOption(bestZoom.id);
           rawLens = bestZoom;
           vfPinchStartMm = state.zoomFocalMm;
@@ -20387,6 +20461,7 @@
     if (evRow) evRow.classList.toggle('is-open');
     playLensClickSound(false, 'ev');
     syncCameraHudUI();
+    requestAnimationFrame(layoutViewfinderStage);
   });
   document.getElementById('camBarrelTogglePill')?.addEventListener('click', () => {
     const pill = document.getElementById('camBarrelTogglePill');
@@ -20396,23 +20471,39 @@
     pill.classList.toggle('is-open', open);
     pill.setAttribute('aria-expanded', open ? 'true' : 'false');
     playLensClickSound(false, 'ev');
+    layoutViewfinderStage();
+    syncLensBarrelWidgets();
+    requestAnimationFrame(() => {
+      layoutViewfinderStage();
+      syncLensBarrelWidgets();
+    });
   });
   document.getElementById('btnVfZoomModeToggle').addEventListener('click', () => {
     const focals = getModeFocals(state.bodyId);
     const zooms = focals.filter(f => f.isZoom);
     if (!zooms.length) return;
     const curZoomIdx = zooms.findIndex(z => z.id === state.lensId);
-    playLensClickSound(true, 'mount');
     if (curZoomIdx < 0) {
+      if (isLensProLocked(state.bodyId, zooms[0])) {
+        selectFocalOption(zooms[0].id);
+        return;
+      }
+      playLensClickSound(true, 'mount');
       selectFocalOption(zooms[0].id);
       scheduleSaveLocalAppState();
       showToast(`🔭 ${zooms[0].label} (@${Math.round(state.zoomFocalMm)}mm)`);
     } else if (curZoomIdx + 1 < zooms.length) {
       const nextZoom = zooms[curZoomIdx + 1];
+      if (isLensProLocked(state.bodyId, nextZoom)) {
+        selectFocalOption(nextZoom.id);
+        return;
+      }
+      playLensClickSound(true, 'mount');
       selectFocalOption(nextZoom.id);
       scheduleSaveLocalAppState();
       showToast(`🔭 ${nextZoom.label} (@${Math.round(state.zoomFocalMm)}mm)`);
     } else {
+      playLensClickSound(true, 'mount');
       const z = Number(state.zoomFocalMm) || 50;
       const primes = getPrimeAnchors(state.bodyId);
       const nearest = primes.length
@@ -20804,7 +20895,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261202-1505';
+  const APP_BUILD = '20261203-0930';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -20950,7 +21041,10 @@
   const btnProLater = document.getElementById('btnProLater');
 
   let pendingUnlockFilmId = null;
+  let pendingUnlockFeatureId = null;
   const proSheetTitle = document.getElementById('proSheetTitle');
+  const proFeatureList = document.getElementById('proFeatureList');
+  const proKeyInputLabel = document.getElementById('proKeyInputLabel');
   const btnBuySingleRoll = document.getElementById('btnBuySingleRoll');
   const btnBuyFullPro = document.getElementById('btnBuyFullPro');
 
@@ -20987,6 +21081,23 @@
     return out;
   }
 
+  function computeFeatureChecksum(featureId, seed) {
+    const cleanFeat = String(featureId || '').toUpperCase().trim();
+    const cleanSeed = String(seed || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    let h = 2166136261;
+    const str = `${cleanFeat}:${cleanSeed}:TLABFEAT2026`;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < 4; i++) {
+      out += alphabet[(h >>> (i * 5)) & 31];
+    }
+    return out;
+  }
+
   function isValidOfflineProKey(rawKey) {
     const m = String(rawKey || '').trim().toUpperCase().match(/^TLAB-PRO-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
     if (!m) return false;
@@ -20998,6 +21109,13 @@
     const m = String(rawKey || '').trim().toUpperCase().match(/^TLAB-ROLL-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
     if (!m) return false;
     return computeRollChecksum(filmId, m[1]) === m[2];
+  }
+
+  function isValidOfflineFeatureKey(rawKey, featureId) {
+    if (!featureId) return false;
+    const m = String(rawKey || '').trim().toUpperCase().match(/^TLAB-FEAT-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+    if (!m) return false;
+    return computeFeatureChecksum(featureId, m[1]) === m[2];
   }
 
   const camProBadgeBtn = document.getElementById('btnCamProBadge');
@@ -21015,10 +21133,14 @@
     }
     if (proStatusPill) {
       const unlockedCount = getUnlockedFilmIds().size;
+      const unlockedFeatCount = getUnlockedFeatureIds().size;
+      const extraParts = [];
+      if (unlockedCount > 0) extraParts.push(`${unlockedCount} ROLL`);
+      if (unlockedFeatCount > 0) extraParts.push(`${unlockedFeatCount} FEAT`);
       proStatusPill.textContent = active
         ? '✦ T-LAB PRO ACTIVE'
-        : (unlockedCount > 0 ? `FREE + ${unlockedCount} ROLL` : 'FREE PLAN');
-      proStatusPill.classList.toggle('is-pro', active || unlockedCount > 0);
+        : (extraParts.length > 0 ? `FREE + ${extraParts.join(' + ')}` : 'FREE PLAN');
+      proStatusPill.classList.toggle('is-pro', active || extraParts.length > 0);
     }
     const settingsProPill = document.getElementById('settingsProPill');
     if (settingsProPill) {
@@ -21031,24 +21153,54 @@
     if (btnResetProKey) btnResetProKey.style.display = active ? 'inline-flex' : 'none';
     if (btnProLater) btnProLater.style.display = active ? 'none' : 'inline-flex';
     const bodyTrackEl = document.getElementById('pickerBodyTrack');
+    const inlineLensTrackEl = document.getElementById('pickerInlineLensTrack');
+    const lensTrackEl = document.getElementById('pickerLensTrack');
     const filmTrackEl = document.getElementById('pickerFilmTrack');
+    const labGearDdEl = document.getElementById('labGearDropdown');
     if (bodyTrackEl) bodyTrackEl.innerHTML = '';
+    if (inlineLensTrackEl) delete inlineLensTrackEl.dataset.mode;
+    if (lensTrackEl) delete lensTrackEl.dataset.mode;
     if (filmTrackEl) delete filmTrackEl.dataset.filterKey;
+    if (labGearDdEl) delete labGearDdEl.dataset.renderKey;
     if (typeof renderComboPickerSheet === 'function') renderComboPickerSheet();
+    if (typeof renderLabGearPanel === 'function') renderLabGearPanel();
+    if (typeof getSelectedGear === 'function' && typeof syncVfZoomModeBtn === 'function') {
+      const { body, lens } = getSelectedGear();
+      syncVfZoomModeBtn(body, lens);
+    }
   }
 
-  camProBadgeBtn?.addEventListener('click', () => openProLicenseSheet(null));
+  camProBadgeBtn?.addEventListener('click', () => openProLicenseSheet(null, null));
 
-  function openProLicenseSheet(filmId = null) {
+  function openProLicenseSheet(filmId = null, featureId = null) {
     document.getElementById('labMenuPopover')?.classList.remove('open');
     document.getElementById('btnLabMenu')?.setAttribute('aria-expanded', 'false');
     pendingUnlockFilmId = (typeof filmId === 'string' && filmId) ? filmId : null;
+    pendingUnlockFeatureId = (typeof featureId === 'string' && featureId && PRO_FEATURES[featureId]) ? featureId : null;
     const filmObj = pendingUnlockFilmId ? FILM_STOCKS.find(x => x.id === pendingUnlockFilmId) : null;
+    const featObj = pendingUnlockFeatureId ? PRO_FEATURES[pendingUnlockFeatureId] : null;
     const isEn = getAppLang() === 'en';
     if (proSheetTitle) {
-      proSheetTitle.textContent = filmObj
-        ? (isEn ? `✦ Unlock: ${filmObj.name}` : `✦ Mở khóa: ${filmObj.name}`)
-        : '✦ T-Lab Film Pro';
+      if (filmObj) {
+        proSheetTitle.textContent = isEn ? `✦ Unlock: ${filmObj.name}` : `✦ Mở khóa: ${filmObj.name}`;
+      } else if (featObj) {
+        proSheetTitle.textContent = isEn ? `✦ Unlock: ${featObj.nameEn}` : `✦ Mở khóa: ${featObj.nameVi}`;
+      } else {
+        proSheetTitle.textContent = '✦ T-Lab Film Pro';
+      }
+    }
+    if (proFeatureList) {
+      proFeatureList.innerHTML = isEn
+        ? `
+          <div>✓ <strong>Single Film or Feature:</strong> Only <strong>$0.99 (25,000đ)</strong> lifetime (1 film roll or SLR Zoom lens)</div>
+          <div>✓ <strong>Full Pro ($3.99 / 100,000đ):</strong> Unlock all 50+ films, 6 camera bodies &amp; SLR Zoom lens</div>
+          <div>✓ <strong>6 Free Classic Films:</strong> Gold 200, ColorPlus 200, Ultramax 400, Fuji C200, Superia 400, HP5</div>
+        `
+        : `
+          <div>✓ <strong>Mua lẻ cuộn film / tính năng:</strong> Chỉ <strong>25.000đ ($0.99)</strong> (1 cuộn film hoặc Lens Zoom SLR)</div>
+          <div>✓ <strong>Gói Full Pro (100.000đ / $3.99):</strong> Mở toàn bộ 50+ cuộn film, 6 dòng máy &amp; Lens Zoom SLR</div>
+          <div>✓ <strong>6 cuộn cơ bản miễn phí:</strong> Gold 200, ColorPlus 200, Ultramax 400, Fuji C200, Superia 400, HP5</div>
+        `;
     }
     if (btnBuySingleRoll) {
       if (filmObj) {
@@ -21057,14 +21209,42 @@
         btnBuySingleRoll.textContent = isEn
           ? `🎞 Unlock ${filmObj.name} — $0.99 (25k)`
           : `🎞 Mua riêng ${filmObj.name} — 25.000đ ($0.99)`;
+      } else if (featObj) {
+        const featName = isEn ? featObj.nameEn : featObj.nameVi;
+        btnBuySingleRoll.style.display = 'inline-flex';
+        btnBuySingleRoll.href = `./vietqr.html?feature=${encodeURIComponent(featObj.id)}&name=${encodeURIComponent(featName)}&amount=${featObj.priceVnd}`;
+        btnBuySingleRoll.textContent = isEn
+          ? `${featObj.icon} Unlock ${featObj.nameEn} — ${featObj.priceUsd} (25k)`
+          : `${featObj.icon} Mua riêng ${featObj.nameVi} — 25.000đ (${featObj.priceUsd})`;
       } else {
         btnBuySingleRoll.style.display = 'none';
       }
     }
     if (btnBuyFullPro) {
+      btnBuyFullPro.href = './vietqr.html?amount=100000';
       btnBuyFullPro.textContent = isEn
-        ? '✦ Unlock All 50+ Films & Cameras — $3.99 (99k)'
-        : '✦ Mở toàn bộ 50+ Film & Máy — 99.000đ ($3.99)';
+        ? '✦ Unlock All 50+ Films, Cameras & Zoom — $3.99 (100k)'
+        : '✦ Mở toàn bộ 50+ Film, Máy & Lens Zoom — 100.000đ ($3.99)';
+    }
+    if (proKeyInputLabel) {
+      if (featObj) {
+        proKeyInputLabel.textContent = isEn
+          ? 'Enter key (TLAB-FEAT-... or TLAB-PRO-...)'
+          : 'Nhập mã kích hoạt (TLAB-FEAT-... hoặc TLAB-PRO-...)';
+      } else if (filmObj) {
+        proKeyInputLabel.textContent = isEn
+          ? 'Enter key (TLAB-ROLL-... or TLAB-PRO-...)'
+          : 'Nhập mã kích hoạt (TLAB-ROLL-... hoặc TLAB-PRO-...)';
+      } else {
+        proKeyInputLabel.textContent = isEn
+          ? 'Enter key (TLAB-PRO-..., TLAB-ROLL-... or TLAB-FEAT-...)'
+          : 'Nhập mã kích hoạt (TLAB-PRO-..., TLAB-ROLL-... hoặc TLAB-FEAT-...)';
+      }
+    }
+    if (proKeyInput) {
+      proKeyInput.placeholder = featObj
+        ? 'TLAB-FEAT-XXXX-XXXX / TLAB-PRO-XXXX-XXXX'
+        : (filmObj ? 'TLAB-ROLL-XXXX-XXXX / TLAB-PRO-XXXX-XXXX' : 'TLAB-PRO-XXXX-XXXX / TLAB-FEAT-XXXX-XXXX');
     }
     if (proKeyMsg) {
       proKeyMsg.textContent = '';
@@ -21099,12 +21279,36 @@
           : `✓ Đã mở khóa ${filmObj?.name || targetFilmId}!`;
         proKeyMsg.className = 'pro-key-msg is-ok';
       }
+      pendingUnlockFilmId = null;
       syncProUI();
       selectFilmStock(targetFilmId);
       closeProLicenseSheet();
       showToast(getAppLang() === 'en'
         ? `🎞 Unlocked ${filmObj?.name || targetFilmId}`
         : `🎞 Đã mở khóa ${filmObj?.name || targetFilmId}`);
+      return;
+    }
+
+    const matchedFeatId = (pendingUnlockFeatureId && isValidOfflineFeatureKey(rawKey, pendingUnlockFeatureId))
+      ? pendingUnlockFeatureId
+      : Object.keys(PRO_FEATURES).find(fid => isValidOfflineFeatureKey(rawKey, fid));
+    if (matchedFeatId) {
+      const featObj = PRO_FEATURES[matchedFeatId];
+      const isEn = getAppLang() === 'en';
+      const featName = featObj ? (isEn ? featObj.nameEn : featObj.nameVi) : matchedFeatId;
+      unlockFeatureId(matchedFeatId);
+      if (proKeyInput) proKeyInput.value = '';
+      if (proKeyMsg) {
+        proKeyMsg.textContent = isEn ? `✓ Unlocked ${featName}!` : `✓ Đã mở khóa ${featName}!`;
+        proKeyMsg.className = 'pro-key-msg is-ok';
+      }
+      pendingUnlockFeatureId = null;
+      syncProUI();
+      if (matchedFeatId === SLR_ZOOM_FEATURE_ID && state.bodyId === 'slr') {
+        selectFocalOption('28-70mm');
+      }
+      closeProLicenseSheet();
+      showToast(`${featObj?.icon || '✦'} ${isEn ? 'Unlocked' : 'Đã mở khóa'} ${featName}`);
       return;
     }
 
@@ -21129,8 +21333,8 @@
     if (!verified) {
       if (proKeyMsg) {
         proKeyMsg.textContent = getAppLang() === 'en'
-          ? 'Invalid key. Use TLAB-ROLL-XXXX-XXXX or TLAB-PRO-XXXX-XXXX.'
-          : 'Mã chưa hợp lệ. Kiểm tra định dạng TLAB-ROLL-... hoặc TLAB-PRO-...';
+          ? 'Invalid key. Use TLAB-PRO-..., TLAB-ROLL-... or TLAB-FEAT-....'
+          : 'Mã chưa hợp lệ. Kiểm tra định dạng TLAB-PRO-..., TLAB-ROLL-... hoặc TLAB-FEAT-...';
         proKeyMsg.className = 'pro-key-msg is-err';
       }
       return;
@@ -21157,11 +21361,18 @@
       pendingUnlockFilmId = null;
       selectFilmStock(fId);
       closeProLicenseSheet();
+    } else if (pendingUnlockFeatureId) {
+      const featId = pendingUnlockFeatureId;
+      pendingUnlockFeatureId = null;
+      if (featId === SLR_ZOOM_FEATURE_ID && state.bodyId === 'slr') {
+        selectFocalOption('28-70mm');
+      }
+      closeProLicenseSheet();
     }
     showToast(getAppLang() === 'en' ? '✦ T-Lab Film Pro activated' : '✦ Đã kích hoạt T-Lab Film Pro');
   }
 
-  document.getElementById('btnMenuProLicense')?.addEventListener('click', openProLicenseSheet);
+  document.getElementById('btnMenuProLicense')?.addEventListener('click', () => openProLicenseSheet(null, null));
   document.getElementById('btnCloseProSheet')?.addEventListener('click', closeProLicenseSheet);
   btnProLater?.addEventListener('click', closeProLicenseSheet);
   document.getElementById('btnActivateProKey')?.addEventListener('click', verifyAndActivateProKey);
@@ -21174,7 +21385,13 @@
       proKeyMsg.textContent = getAppLang() === 'en' ? 'Deactivated on this device.' : 'Đã hủy kích hoạt trên thiết bị này.';
       proKeyMsg.className = 'pro-key-msg';
     }
+    const resetGear = enforceUnlockedGearState();
     syncProUI();
+    if (resetGear) {
+      syncAllUI();
+      renderPreview();
+      scheduleSaveLocalAppState();
+    }
   });
   proBackdrop?.addEventListener('click', e => {
     if (e.target === proBackdrop) closeProLicenseSheet();
@@ -21264,9 +21481,16 @@
     const code = lang === 'en' ? 'en' : 'vi';
     try { localStorage.setItem(LANG_STORAGE_KEY, code); } catch (_) {}
     applyAppLang(code);
+    const inlineLensTrackEl = document.getElementById('pickerInlineLensTrack');
+    const lensTrackEl = document.getElementById('pickerLensTrack');
     const filmTrackEl = document.getElementById('pickerFilmTrack');
+    const labGearDdEl = document.getElementById('labGearDropdown');
+    if (inlineLensTrackEl) delete inlineLensTrackEl.dataset.mode;
+    if (lensTrackEl) delete lensTrackEl.dataset.mode;
     if (filmTrackEl) delete filmTrackEl.dataset.filterKey;
+    if (labGearDdEl) delete labGearDdEl.dataset.renderKey;
     if (typeof renderComboPickerSheet === 'function') renderComboPickerSheet();
+    if (typeof renderLabGearPanel === 'function') renderLabGearPanel();
     showToast(code === 'en' ? '🌐 Language: English' : '🌐 Ngôn ngữ: Tiếng Việt');
   }
 
@@ -21310,7 +21534,7 @@
   applyAppLang(getAppLang());
   syncProUI();
 
-  window.__TEES_LAB = { FILM_STOCKS, POPULAR_BEST_FILM_IDS, FILM_GUIDE_META, FILM_SAMPLE_PHOTOS, describeFilmProcess, openFilmInfoForStock, closeFilmInfoSheet, openComboPicker, renderComboPickerSheet, renderContactSheet, openPhotoViewer, closePhotoViewer, isProUnlocked, openPwaInstallSheet, openProLicenseSheet, openSettingsSheet, getAppLang, setAppLang, state };
+  window.__TEES_LAB = { FILM_STOCKS, POPULAR_BEST_FILM_IDS, FILM_GUIDE_META, FILM_SAMPLE_PHOTOS, PRO_FEATURES, describeFilmProcess, openFilmInfoForStock, closeFilmInfoSheet, openComboPicker, renderComboPickerSheet, renderContactSheet, openPhotoViewer, closePhotoViewer, isProUnlocked, isFeatureProLocked, isLensProLocked, openPwaInstallSheet, openProLicenseSheet, openSettingsSheet, getAppLang, setAppLang, state };
 })();
 </script>
 </body>

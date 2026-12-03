@@ -1,6 +1,7 @@
-const CACHE_NAME = 'teelabfilm-shell-v2';
+const CACHE_NAME = 'teelabfilm-shell-v6';
 const CORE_FILES = [
   './', './index.html', './about.html', './vietqr.html', './manifest.json', './logo.jpg', './version.json',
+  './assets/vietqr-timo.jpg',
   './assets/samples/coffee.jpg',
   './assets/fonts/Caveat-TeeLab.woff2'
 ];
@@ -65,7 +66,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith('tees-lab-shell-') && key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => (key.startsWith('teelabfilm-shell-') || key.startsWith('tees-lab-shell-')) && key !== CACHE_NAME).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
       .then(() => {
         caches.open(CACHE_NAME).then(async cache => {

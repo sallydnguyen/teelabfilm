@@ -74,11 +74,54 @@
       margin: 14px 0;
     }
     .qr-box img {
-      max-width: 260px;
+      max-width: 280px;
       width: 100%;
       height: auto;
       display: block;
       margin: 0 auto;
+      border-radius: 10px;
+    }
+    .qr-caption {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .copy-mini {
+      margin-left: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-mini:hover {
+      border-color: rgba(212, 168, 83, 0.6);
+      color: #f3d28a;
+    }
+    .oversea-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+    .oversea-box strong { color: #7dd3fc; }
+    .lang-pill {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .qr-placeholder {
       padding: 24px 14px;
@@ -140,30 +183,44 @@
         <img src="./logo.jpg" alt="T-Lab Film" />
         <span>T-Lab Film</span>
       </a>
-      <a class="btn" href="./index.html" style="height:32px;padding:0 12px;font-size:12px;">← Quay lại App</a>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="lang-pill" id="btnToggleLang" type="button">VI / EN</button>
+        <a class="btn" id="btnBackApp" href="./index.html" style="height:32px;padding:0 12px;font-size:12px;">← Quay lại App</a>
+      </div>
     </div>
 
     <div class="card">
       <span class="badge" id="planBadge">✦ T-LAB FILM PRO · TRỌN ĐỜI</span>
       <h1 id="planTitle">Mở khóa toàn bộ Máy &amp; 50+ Film</h1>
-      <div class="price" id="priceLabel">99.000đ ($3.99)</div>
+      <div class="price" id="priceLabel">100.000đ ($3.99)</div>
       <p style="margin:0;font-size:13px;color:var(--muted);" id="planDesc">
-        Mở khóa toàn bộ 50+ cuộn film, Medium 6×6, Half-frame và Instant trọn đời. Hoặc chọn mua lẻ từng cuộn film chỉ 25.000đ ($0.99) ngay trong app.
+        Mở khóa toàn bộ 50+ cuộn film, Medium 6×6, Half-frame, Instant và Lens Zoom SLR trọn đời. Hoặc chọn mua lẻ từng cuộn film / tính năng chỉ 25.000đ ($0.99) ngay trong app.
       </p>
 
       <div class="qr-box" id="qrBox"></div>
 
       <div>
-        <div class="info-row"><span class="info-lbl">Ngân hàng</span><span class="info-val" id="bankLabel">—</span></div>
-        <div class="info-row"><span class="info-lbl">Số tài khoản</span><span class="info-val" id="accNoLabel">—</span></div>
-        <div class="info-row"><span class="info-lbl">Chủ tài khoản</span><span class="info-val" id="accNameLabel">—</span></div>
-        <div class="info-row"><span class="info-lbl">Nội dung CK</span><span class="info-val" id="noteLabel">TLAB PRO</span></div>
+        <div class="info-row"><span class="info-lbl" id="lblBank">Ngân hàng</span><span class="info-val" id="bankLabel">Timo Digital Bank by BVBank</span></div>
+        <div class="info-row">
+          <span class="info-lbl" id="lblAccNo">Số tài khoản</span>
+          <span class="info-val"><span id="accNoLabel">8007041151823</span><button class="copy-mini" id="btnCopyAcc" type="button">Copy</button></span>
+        </div>
+        <div class="info-row"><span class="info-lbl" id="lblAccName">Chủ tài khoản</span><span class="info-val" id="accNameLabel">DANG NGOC KIM NGUYEN</span></div>
+        <div class="info-row">
+          <span class="info-lbl" id="lblSwift">SWIFT Code (Overseas)</span>
+          <span class="info-val"><span id="swiftLabel">VCBCVNVX</span><button class="copy-mini" id="btnCopySwift" type="button">Copy</button></span>
+        </div>
+        <div class="info-row"><span class="info-lbl" id="lblNote">Nội dung CK</span><span class="info-val" id="noteLabel">TLAB PRO</span></div>
       </div>
 
-      <ol class="steps">
-        <li>Quét mã VietQR ở trên để chuyển khoản đúng số tiền &amp; nội dung <strong id="noteStepText">TLAB PRO</strong>.</li>
+      <div class="oversea-box" id="overseaBox">
+        🌍 <strong>Chuyển tiền quốc tế (Overseas / Wire):</strong> Chọn ngân hàng thụ hưởng dùng mã SWIFT <code style="font-weight:700;">VCBCVNVX</code>, số TK <code style="font-weight:700;">8007041151823</code>, tên <code style="font-weight:700;">DANG NGOC KIM NGUYEN</code> và ghi chú <strong id="overseaNoteText">TLAB PRO</strong>.
+      </div>
+
+      <ol class="steps" id="stepsList">
+        <li>Quét mã VietQR ở trên (tại VN) hoặc chuyển khoản quốc tế qua SWIFT <strong id="swiftStepText">VCBCVNVX</strong> với đúng số tiền &amp; nội dung <strong id="noteStepText">TLAB PRO</strong>.</li>
         <li>Gửi ảnh bill chuyển khoản qua Zalo / Page / Telegram cho shop.</li>
-        <li>Nhận mã <code id="keyFormatExample">TLAB-PRO-XXXX-XXXX</code> → mở app, bấm vào cuộn film hoặc nút <strong>✦ PRO</strong> để kích hoạt.</li>
+        <li>Nhận mã <code id="keyFormatExample">TLAB-PRO-XXXX-XXXX</code> → mở app, bấm vào cuộn film, lens zoom hoặc nút <strong>✦ PRO</strong> để kích hoạt.</li>
       </ol>
 
       <div class="actions">
@@ -174,64 +231,142 @@
   </div>
 
   <script>
-    // ĐIỀN THÔNG TIN NGÂN HÀNG CỦA BẠN TẠI ĐÂY (VD: BANK_ID = 'MB', 'VCB', 'TCB', 'ACB', 'TPB', 'BIDV', 'VPB')
     const VIETQR_CONFIG = {
-      BANK_ID: '',
-      ACCOUNT_NO: '',
-      ACCOUNT_NAME: '',
-      DEFAULT_AMOUNT: 99000,
+      BANK_NAME: 'Timo Digital Bank by BVBank',
+      ACCOUNT_NO: '8007041151823',
+      ACCOUNT_NAME: 'DANG NGOC KIM NGUYEN',
+      SWIFT_CODE: 'VCBCVNVX',
+      QR_IMAGE: './assets/vietqr-timo.jpg',
+      DEFAULT_AMOUNT: 100000,
       CONTACT_URL: '' // Optional: dán link Zalo / Facebook / Telegram nhận bill
     };
 
     const params = new URLSearchParams(location.search);
     const filmId = (params.get('film') || '').trim();
-    const filmName = (params.get('name') || filmId).trim();
+    const featureId = (params.get('feature') || '').trim();
+    const itemName = (params.get('name') || filmId || featureId).trim();
     const reqAmount = Number(params.get('amount') || 0);
     const isSingleRoll = Boolean(filmId);
+    const isSingleFeature = !isSingleRoll && Boolean(featureId);
+    const isSingleItem = isSingleRoll || isSingleFeature;
     const activeAmount = Number.isFinite(reqAmount) && reqAmount > 0
       ? reqAmount
-      : (isSingleRoll ? 25000 : VIETQR_CONFIG.DEFAULT_AMOUNT);
-    const cleanCode = filmId.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14);
-    const activeNote = isSingleRoll ? `TLAB ${cleanCode}` : 'TLAB PRO';
+      : (isSingleItem ? 25000 : VIETQR_CONFIG.DEFAULT_AMOUNT);
+    const rawCode = isSingleRoll ? filmId : featureId;
+    const cleanCode = rawCode.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14);
+    const activeNote = isSingleItem ? `TLAB ${cleanCode}` : 'TLAB PRO';
 
-    if (isSingleRoll) {
-      document.getElementById('planBadge').textContent = '🎞 MỞ KHÓA LẺ 1 CUỘN FILM';
-      document.getElementById('planTitle').textContent = `Cuộn film: ${filmName}`;
-      document.getElementById('priceLabel').textContent = `${activeAmount.toLocaleString('vi-VN')}đ ($0.99)`;
-      document.getElementById('planDesc').textContent = `Mở khóa vĩnh viễn cuộn film ${filmName} trên thiết bị của bạn. (Hoặc nâng cấp Full Pro 99.000đ để mở tất cả 50+ cuộn & tất cả máy).`;
-      document.getElementById('keyFormatExample').textContent = 'TLAB-ROLL-XXXX-XXXX';
-    } else {
-      document.getElementById('priceLabel').textContent = `${activeAmount.toLocaleString('vi-VN')}đ ($3.99)`;
-    }
+    let currentLang = params.get('lang') === 'en'
+      ? 'en'
+      : (params.get('lang') === 'vi' ? 'vi' : (localStorage.getItem('tlab_lang_v1') === 'en' ? 'en' : 'vi'));
 
     const qrBox = document.getElementById('qrBox');
-    document.getElementById('bankLabel').textContent = VIETQR_CONFIG.BANK_ID || 'Chưa cấu hình';
-    document.getElementById('accNoLabel').textContent = VIETQR_CONFIG.ACCOUNT_NO || 'Chưa cấu hình';
-    document.getElementById('accNameLabel').textContent = VIETQR_CONFIG.ACCOUNT_NAME || 'Chưa cấu hình';
+    document.getElementById('bankLabel').textContent = VIETQR_CONFIG.BANK_NAME;
+    document.getElementById('accNoLabel').textContent = VIETQR_CONFIG.ACCOUNT_NO;
+    document.getElementById('accNameLabel').textContent = VIETQR_CONFIG.ACCOUNT_NAME;
+    document.getElementById('swiftLabel').textContent = VIETQR_CONFIG.SWIFT_CODE;
     document.getElementById('noteLabel').textContent = activeNote;
-    document.getElementById('noteStepText').textContent = activeNote;
 
-    if (VIETQR_CONFIG.BANK_ID && VIETQR_CONFIG.ACCOUNT_NO) {
-      const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(VIETQR_CONFIG.BANK_ID)}-${encodeURIComponent(VIETQR_CONFIG.ACCOUNT_NO)}-compact2.png?amount=${activeAmount}&addInfo=${encodeURIComponent(activeNote)}&accountName=${encodeURIComponent(VIETQR_CONFIG.ACCOUNT_NAME)}`;
-      qrBox.innerHTML = `<img src="${qrUrl}" alt="VietQR T-Lab Film" />`;
-    } else {
-      qrBox.innerHTML = `<div class="qr-placeholder"><strong>Chưa điền số tài khoản VietQR.</strong><br/>Mở file <code>vietqr.html</code> và điền <code>BANK_ID</code>, <code>ACCOUNT_NO</code>, <code>ACCOUNT_NAME</code> trong <code>VIETQR_CONFIG</code> để tự động tạo mã QR (${activeAmount.toLocaleString('vi-VN')}đ · ${activeNote}).</div>`;
-    }
+    function renderPaymentPage() {
+      const isEn = currentLang === 'en';
+      document.documentElement.lang = currentLang;
+      document.getElementById('btnToggleLang').textContent = isEn ? '🇻🇳 Tiếng Việt' : '🇬🇧 English';
+      document.getElementById('btnBackApp').textContent = isEn ? '← Back to App' : '← Quay lại App';
+      document.getElementById('lblBank').textContent = isEn ? 'Bank' : 'Ngân hàng';
+      document.getElementById('lblAccNo').textContent = isEn ? 'Account No.' : 'Số tài khoản';
+      document.getElementById('lblAccName').textContent = isEn ? 'Account Name' : 'Chủ tài khoản';
+      document.getElementById('lblSwift').textContent = isEn ? 'SWIFT Code (Overseas)' : 'SWIFT Code (Quốc tế)';
+      document.getElementById('lblNote').textContent = isEn ? 'Transfer Note' : 'Nội dung CK';
 
-    if (VIETQR_CONFIG.CONTACT_URL) {
+      if (isSingleRoll) {
+        document.getElementById('planBadge').textContent = isEn ? '🎞 UNLOCK SINGLE FILM ROLL' : '🎞 MỞ KHÓA LẺ 1 CUỘN FILM';
+        document.getElementById('planTitle').textContent = isEn ? `Film Roll: ${itemName}` : `Cuộn film: ${itemName}`;
+        document.getElementById('priceLabel').textContent = isEn ? `$0.99 (${activeAmount.toLocaleString('vi-VN')}đ)` : `${activeAmount.toLocaleString('vi-VN')}đ ($0.99)`;
+        document.getElementById('planDesc').textContent = isEn
+          ? `Lifetime unlock for ${itemName} on your device. (Or upgrade to Full Pro for $3.99 / 100,000đ to unlock all 50+ films, cameras & SLR zoom lens).`
+          : `Mở khóa vĩnh viễn cuộn film ${itemName} trên thiết bị của bạn. (Hoặc nâng cấp Full Pro 100.000đ để mở tất cả 50+ cuộn, máy & lens zoom).`;
+      } else if (isSingleFeature) {
+        document.getElementById('planBadge').textContent = isEn ? '🔭 UNLOCK PRO FEATURE' : '🔭 MỞ KHÓA TÍNH NĂNG PRO';
+        document.getElementById('planTitle').textContent = isEn ? `Feature: ${itemName}` : `Tính năng: ${itemName}`;
+        document.getElementById('priceLabel').textContent = isEn ? `$0.99 (${activeAmount.toLocaleString('vi-VN')}đ)` : `${activeAmount.toLocaleString('vi-VN')}đ ($0.99)`;
+        document.getElementById('planDesc').textContent = isEn
+          ? `Lifetime unlock for ${itemName} on your device. (Or upgrade to Full Pro for $3.99 / 100,000đ to unlock all 50+ films, cameras & Pro features).`
+          : `Mở khóa vĩnh viễn tính năng ${itemName} trên thiết bị của bạn. (Hoặc nâng cấp Full Pro 100.000đ để mở tất cả 50+ cuộn film, máy & tính năng Pro).`;
+      } else {
+        document.getElementById('planBadge').textContent = isEn ? '✦ T-LAB FILM PRO · LIFETIME' : '✦ T-LAB FILM PRO · TRỌN ĐỜI';
+        document.getElementById('planTitle').textContent = isEn ? 'Unlock All Cameras, Zoom & 50+ Films' : 'Mở khóa toàn bộ Máy & 50+ Film';
+        document.getElementById('priceLabel').textContent = isEn ? `$3.99 (${activeAmount.toLocaleString('vi-VN')}đ)` : `${activeAmount.toLocaleString('vi-VN')}đ ($3.99)`;
+        document.getElementById('planDesc').textContent = isEn
+          ? 'Lifetime access to all 50+ film stocks, Medium 6×6, Half-frame, Instant & SLR Zoom Lens. Or unlock a single film/feature for $0.99 (25,000đ) inside the app.'
+          : 'Mở khóa toàn bộ 50+ cuộn film, Medium 6×6, Half-frame, Instant và Lens Zoom SLR trọn đời. Hoặc chọn mua lẻ từng cuộn film / tính năng chỉ 25.000đ ($0.99) ngay trong app.';
+      }
+
+      const keyFormat = isSingleRoll ? 'TLAB-ROLL-XXXX-XXXX' : (isSingleFeature ? 'TLAB-FEAT-XXXX-XXXX' : 'TLAB-PRO-XXXX-XXXX');
+      const usdAmount = isSingleItem ? '$0.99' : '$3.99';
+      qrBox.innerHTML = `
+        <img src="${VIETQR_CONFIG.QR_IMAGE}" alt="VietQR T-Lab Film — ${VIETQR_CONFIG.BANK_NAME}" />
+        <div class="qr-caption">${isEn
+          ? `Scan with any Vietnam banking app · Amount: ${activeAmount.toLocaleString('vi-VN')}đ · Note: ${activeNote}`
+          : `Quét bằng app ngân hàng VN · Số tiền: ${activeAmount.toLocaleString('vi-VN')}đ · Nội dung: ${activeNote}`
+        }</div>
+      `;
+
+      document.getElementById('overseaBox').innerHTML = isEn
+        ? `🌍 <strong>Overseas Transfer (SWIFT):</strong> Send <strong>${usdAmount}</strong> (${activeAmount.toLocaleString('vi-VN')}đ) to SWIFT <code>${VIETQR_CONFIG.SWIFT_CODE}</code> · Account <code>${VIETQR_CONFIG.ACCOUNT_NO}</code> · Name <code>${VIETQR_CONFIG.ACCOUNT_NAME}</code> · Note <strong>${activeNote}</strong>.`
+        : `🌍 <strong>Chuyển tiền quốc tế (Overseas / SWIFT):</strong> Chuyển <strong>${usdAmount}</strong> (${activeAmount.toLocaleString('vi-VN')}đ) qua SWIFT <code>${VIETQR_CONFIG.SWIFT_CODE}</code> · STK <code>${VIETQR_CONFIG.ACCOUNT_NO}</code> · Tên <code>${VIETQR_CONFIG.ACCOUNT_NAME}</code> · Nội dung <strong>${activeNote}</strong>.`;
+
+      document.getElementById('stepsList').innerHTML = isEn
+        ? `
+          <li>Scan the VietQR code above (Vietnam) or send an overseas transfer via SWIFT <strong>${VIETQR_CONFIG.SWIFT_CODE}</strong> with amount <strong>${usdAmount}</strong> &amp; note <strong>${activeNote}</strong>.</li>
+          <li>Send your payment receipt screenshot to the shop via Zalo / Page / Telegram.</li>
+          <li>Receive your key <code>${keyFormat}</code> → open the app, tap the locked item or <strong>✦ PRO</strong> to activate.</li>
+        `
+        : `
+          <li>Quét mã VietQR ở trên (tại VN) hoặc chuyển tiền quốc tế qua SWIFT <strong>${VIETQR_CONFIG.SWIFT_CODE}</strong> với đúng số tiền &amp; nội dung <strong>${activeNote}</strong>.</li>
+          <li>Gửi ảnh bill chuyển khoản qua Zalo / Page / Telegram cho shop.</li>
+          <li>Nhận mã <code>${keyFormat}</code> → mở app, bấm vào cuộn film, lens zoom hoặc nút <strong>✦ PRO</strong> để kích hoạt.</li>
+        `;
+
+      document.getElementById('btnCopyNote').textContent = isEn ? `📋 Copy note (${activeNote})` : `📋 Copy nội dung (${activeNote})`;
       const contactBtn = document.getElementById('btnContactShop');
-      contactBtn.href = VIETQR_CONFIG.CONTACT_URL;
-      contactBtn.target = '_blank';
-      contactBtn.rel = 'noopener noreferrer';
-      contactBtn.textContent = '💬 Gửi bill nhận mã';
+      if (VIETQR_CONFIG.CONTACT_URL) {
+        contactBtn.href = VIETQR_CONFIG.CONTACT_URL;
+        contactBtn.target = '_blank';
+        contactBtn.rel = 'noopener noreferrer';
+        contactBtn.textContent = isEn ? '💬 Send receipt for key' : '💬 Gửi bill nhận mã';
+      } else {
+        contactBtn.href = './index.html';
+        contactBtn.removeAttribute('target');
+        contactBtn.removeAttribute('rel');
+        contactBtn.textContent = isEn ? '✦ Enter key in App' : '✦ Nhập mã trong App';
+      }
     }
 
-    document.getElementById('btnCopyNote').addEventListener('click', async () => {
+    async function copyTextWithFeedback(text, btn, doneLabel) {
+      const prev = btn.textContent;
       try {
-        await navigator.clipboard.writeText(activeNote);
-        document.getElementById('btnCopyNote').textContent = `✓ Đã copy ${activeNote}`;
+        await navigator.clipboard.writeText(text);
+        btn.textContent = doneLabel;
+        setTimeout(() => { btn.textContent = prev; }, 1600);
       } catch (_) {}
+    }
+
+    document.getElementById('btnToggleLang').addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'vi' : 'en';
+      renderPaymentPage();
     });
+    document.getElementById('btnCopyAcc').addEventListener('click', e => {
+      copyTextWithFeedback(VIETQR_CONFIG.ACCOUNT_NO, e.currentTarget, '✓');
+    });
+    document.getElementById('btnCopySwift').addEventListener('click', e => {
+      copyTextWithFeedback(VIETQR_CONFIG.SWIFT_CODE, e.currentTarget, '✓');
+    });
+    document.getElementById('btnCopyNote').addEventListener('click', e => {
+      const label = currentLang === 'en' ? `✓ Copied ${activeNote}` : `✓ Đã copy ${activeNote}`;
+      copyTextWithFeedback(activeNote, e.currentTarget, label);
+    });
+
+    renderPaymentPage();
   </script>
 </body>
 </html>

@@ -38,6 +38,20 @@ if (mode === 'roll') {
     keys.add(`TLAB-ROLL-${seed}-${hashToCode(`${cleanFilm}:${seed}:TLABROLL2026`)}`);
   }
   console.log([...keys].join('\n'));
+} else if (mode === 'feature') {
+  const featureId = process.argv[3];
+  if (!featureId) {
+    console.error('Usage: node scripts/pro-keys.mjs feature <featureId> [count]');
+    process.exit(1);
+  }
+  const count = Math.max(1, Number(process.argv[4] || 5));
+  const cleanFeat = String(featureId).toUpperCase().trim();
+  const keys = new Set();
+  while (keys.size < count) {
+    const seed = randomSeed();
+    keys.add(`TLAB-FEAT-${seed}-${hashToCode(`${cleanFeat}:${seed}:TLABFEAT2026`)}`);
+  }
+  console.log([...keys].join('\n'));
 } else {
   const count = Math.max(1, Number(mode || 20));
   const keys = new Set();
