@@ -1896,7 +1896,7 @@
       transform: rotate(180deg);
       color: var(--cyan);
     }
-    @media (max-width: 819px), (max-height: 580px) {
+    @media (max-width: 819px) and (orientation: portrait) {
       #camLensBarrel {
         display: none;
       }
@@ -1904,7 +1904,7 @@
         display: flex;
       }
     }
-    @media (min-width: 820px) and (min-height: 581px) {
+    @media (min-width: 820px), (orientation: landscape) {
       .cam-barrel-pill {
         display: none !important;
       }
@@ -5959,8 +5959,8 @@
       }
       .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-wrap {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) clamp(88px, 12vw, 108px);
-        grid-template-rows: 28px auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) clamp(124px, 17vw, 152px) clamp(82px, 11vw, 102px);
+        grid-template-rows: 28px minmax(0, 1fr);
         align-items: stretch;
         justify-content: stretch;
         height: 100%;
@@ -5968,9 +5968,6 @@
         overflow: hidden;
         gap: 4px 6px;
         padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-wrap:has(#camLensBarrel.is-expanded) {
-        grid-template-columns: minmax(0, 1fr) clamp(138px, 18vw, 158px);
       }
       .app-shell[data-active-tab="camera"] .cam-top-plate {
         grid-column: 1;
@@ -6036,33 +6033,14 @@
         font-size: 8.5px;
         padding: 2px 5px;
       }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-barrel-pill {
+      .app-shell[data-active-tab="camera"] #camLensBarrel {
+        display: flex !important;
         grid-column: 2;
-        grid-row: 1;
-        height: 28px;
-        padding: 0 7px;
-        margin-bottom: 0;
-        font-size: 8.5px;
-        border-radius: 8px;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-barrel-pill-left {
-        gap: 4px;
-        min-width: 0;
-        overflow: hidden;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-wrap:not(:has(#camLensBarrel.is-expanded)) .cam-barrel-pill-val {
-        display: none;
-      }
-      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-barrel-pill-val {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .app-shell[data-active-tab="camera"] #camLensBarrel.is-expanded {
-        grid-column: 2;
-        grid-row: 2;
-        height: clamp(138px, 40dvh, 172px);
+        grid-row: 1 / -1;
+        align-self: stretch;
+        height: 100%;
         min-height: 0;
+        max-height: 100%;
         overflow: hidden;
         margin-bottom: 0;
         flex-direction: row;
@@ -6264,8 +6242,8 @@
         letter-spacing: -0.45px;
       }
       .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio {
-        grid-column: 2;
-        grid-row: 3;
+        grid-column: 3;
+        grid-row: 1 / -1;
         margin-bottom: 0;
         align-self: stretch;
         height: 100%;
@@ -6362,7 +6340,7 @@
       }
       .app-shell[data-active-tab="camera"].picker-open .cam-wrap {
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) clamp(124px, 17vw, 152px);
         grid-template-rows: 28px minmax(0, 1fr);
         align-items: stretch;
         justify-content: stretch;
@@ -6370,7 +6348,7 @@
         max-height: 100%;
         overflow: hidden;
         padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
-        gap: 4px;
+        gap: 4px 6px;
       }
       .app-shell[data-active-tab="camera"].picker-open .cam-vf-box {
         grid-column: 1;
@@ -6379,9 +6357,6 @@
         align-self: stretch;
         height: auto;
         min-height: 0;
-      }
-      .app-shell[data-active-tab="camera"].picker-open #camLensBarrel {
-        display: none !important;
       }
       .app-shell[data-active-tab="camera"].picker-open .combo-dock-panel.open {
         order: 1;
@@ -21405,7 +21380,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261203-1200';
+  const APP_BUILD = '20261203-1255';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
