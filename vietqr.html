@@ -144,11 +144,11 @@
     </div>
 
     <div class="card">
-      <span class="badge">✦ T-LAB FILM PRO · TRỌN ĐỜI</span>
-      <h1>Mở khóa toàn bộ Máy &amp; Film</h1>
-      <div class="price" id="priceLabel">49.000đ</div>
-      <p style="margin:0;font-size:13px;color:var(--muted);">
-        Mở khóa Medium 6×6, Half-frame, Instant và toàn bộ 12 cuộn film nghệ thuật cao cấp (Velvia 50, Natura 1600, LomoChrome, Harman Phoenix, ORWO...). Dùng trọn đời trên thiết bị.
+      <span class="badge" id="planBadge">✦ T-LAB FILM PRO · TRỌN ĐỜI</span>
+      <h1 id="planTitle">Mở khóa toàn bộ Máy &amp; 50+ Film</h1>
+      <div class="price" id="priceLabel">99.000đ ($3.99)</div>
+      <p style="margin:0;font-size:13px;color:var(--muted);" id="planDesc">
+        Mở khóa toàn bộ 50+ cuộn film, Medium 6×6, Half-frame và Instant trọn đời. Hoặc chọn mua lẻ từng cuộn film chỉ 25.000đ ($0.99) ngay trong app.
       </p>
 
       <div class="qr-box" id="qrBox"></div>
@@ -161,9 +161,9 @@
       </div>
 
       <ol class="steps">
-        <li>Quét mã VietQR ở trên để chuyển khoản đúng số tiền &amp; nội dung <strong>TLAB PRO</strong>.</li>
+        <li>Quét mã VietQR ở trên để chuyển khoản đúng số tiền &amp; nội dung <strong id="noteStepText">TLAB PRO</strong>.</li>
         <li>Gửi ảnh bill chuyển khoản qua Zalo / Page / Telegram cho shop.</li>
-        <li>Nhận mã <code>TLAB-PRO-XXXX-XXXX</code> → mở app, bấm nút <strong>✦ PRO</strong> góc trên trái để kích hoạt.</li>
+        <li>Nhận mã <code id="keyFormatExample">TLAB-PRO-XXXX-XXXX</code> → mở app, bấm vào cuộn film hoặc nút <strong>✦ PRO</strong> để kích hoạt.</li>
       </ol>
 
       <div class="actions">
@@ -179,23 +179,43 @@
       BANK_ID: '',
       ACCOUNT_NO: '',
       ACCOUNT_NAME: '',
-      AMOUNT: 49000,
-      TRANSFER_NOTE: 'TLAB PRO',
+      DEFAULT_AMOUNT: 99000,
       CONTACT_URL: '' // Optional: dán link Zalo / Facebook / Telegram nhận bill
     };
 
+    const params = new URLSearchParams(location.search);
+    const filmId = (params.get('film') || '').trim();
+    const filmName = (params.get('name') || filmId).trim();
+    const reqAmount = Number(params.get('amount') || 0);
+    const isSingleRoll = Boolean(filmId);
+    const activeAmount = Number.isFinite(reqAmount) && reqAmount > 0
+      ? reqAmount
+      : (isSingleRoll ? 25000 : VIETQR_CONFIG.DEFAULT_AMOUNT);
+    const cleanCode = filmId.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14);
+    const activeNote = isSingleRoll ? `TLAB ${cleanCode}` : 'TLAB PRO';
+
+    if (isSingleRoll) {
+      document.getElementById('planBadge').textContent = '🎞 MỞ KHÓA LẺ 1 CUỘN FILM';
+      document.getElementById('planTitle').textContent = `Cuộn film: ${filmName}`;
+      document.getElementById('priceLabel').textContent = `${activeAmount.toLocaleString('vi-VN')}đ ($0.99)`;
+      document.getElementById('planDesc').textContent = `Mở khóa vĩnh viễn cuộn film ${filmName} trên thiết bị của bạn. (Hoặc nâng cấp Full Pro 99.000đ để mở tất cả 50+ cuộn & tất cả máy).`;
+      document.getElementById('keyFormatExample').textContent = 'TLAB-ROLL-XXXX-XXXX';
+    } else {
+      document.getElementById('priceLabel').textContent = `${activeAmount.toLocaleString('vi-VN')}đ ($3.99)`;
+    }
+
     const qrBox = document.getElementById('qrBox');
-    document.getElementById('priceLabel').textContent = `${VIETQR_CONFIG.AMOUNT.toLocaleString('vi-VN')}đ`;
     document.getElementById('bankLabel').textContent = VIETQR_CONFIG.BANK_ID || 'Chưa cấu hình';
     document.getElementById('accNoLabel').textContent = VIETQR_CONFIG.ACCOUNT_NO || 'Chưa cấu hình';
     document.getElementById('accNameLabel').textContent = VIETQR_CONFIG.ACCOUNT_NAME || 'Chưa cấu hình';
-    document.getElementById('noteLabel').textContent = VIETQR_CONFIG.TRANSFER_NOTE;
+    document.getElementById('noteLabel').textContent = activeNote;
+    document.getElementById('noteStepText').textContent = activeNote;
 
     if (VIETQR_CONFIG.BANK_ID && VIETQR_CONFIG.ACCOUNT_NO) {
-      const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(VIETQR_CONFIG.BANK_ID)}-${encodeURIComponent(VIETQR_CONFIG.ACCOUNT_NO)}-compact2.png?amount=${VIETQR_CONFIG.AMOUNT}&addInfo=${encodeURIComponent(VIETQR_CONFIG.TRANSFER_NOTE)}&accountName=${encodeURIComponent(VIETQR_CONFIG.ACCOUNT_NAME)}`;
-      qrBox.innerHTML = `<img src="${qrUrl}" alt="VietQR T-Lab Film Pro" />`;
+      const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(VIETQR_CONFIG.BANK_ID)}-${encodeURIComponent(VIETQR_CONFIG.ACCOUNT_NO)}-compact2.png?amount=${activeAmount}&addInfo=${encodeURIComponent(activeNote)}&accountName=${encodeURIComponent(VIETQR_CONFIG.ACCOUNT_NAME)}`;
+      qrBox.innerHTML = `<img src="${qrUrl}" alt="VietQR T-Lab Film" />`;
     } else {
-      qrBox.innerHTML = `<div class="qr-placeholder"><strong>Chưa điền số tài khoản VietQR.</strong><br/>Mở file <code>vietqr.html</code> và điền <code>BANK_ID</code>, <code>ACCOUNT_NO</code>, <code>ACCOUNT_NAME</code> trong <code>VIETQR_CONFIG</code> để tự động tạo mã QR.</div>`;
+      qrBox.innerHTML = `<div class="qr-placeholder"><strong>Chưa điền số tài khoản VietQR.</strong><br/>Mở file <code>vietqr.html</code> và điền <code>BANK_ID</code>, <code>ACCOUNT_NO</code>, <code>ACCOUNT_NAME</code> trong <code>VIETQR_CONFIG</code> để tự động tạo mã QR (${activeAmount.toLocaleString('vi-VN')}đ · ${activeNote}).</div>`;
     }
 
     if (VIETQR_CONFIG.CONTACT_URL) {
@@ -208,8 +228,8 @@
 
     document.getElementById('btnCopyNote').addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(VIETQR_CONFIG.TRANSFER_NOTE);
-        document.getElementById('btnCopyNote').textContent = '✓ Đã copy TLAB PRO';
+        await navigator.clipboard.writeText(activeNote);
+        document.getElementById('btnCopyNote').textContent = `✓ Đã copy ${activeNote}`;
       } catch (_) {}
     });
   </script>

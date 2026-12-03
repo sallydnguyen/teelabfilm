@@ -7475,28 +7475,31 @@
     <div class="sheet-backdrop" id="proLicenseBackdrop">
       <div class="sheet-card">
         <div class="sheet-head">
-          <span>✦ T-Lab Film Pro</span>
+          <span id="proSheetTitle">✦ T-Lab Film Pro</span>
           <button class="btn-pill btn-ghost" id="btnCloseProSheet" type="button" style="height:26px;">✕</button>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <span class="pro-status-pill" id="proStatusPill">FREE PLAN</span>
           <span style="font-size:10.5px;color:#94a3b8;font-family:var(--mono);" id="proActiveKeyLabel"></span>
         </div>
-        <div class="pro-feature-list">
-          <div>✓ <strong>6 dòng máy film:</strong> SLR, Rangefinder, PnS, Medium 6×6, Half-frame, Instant</div>
-          <div>✓ <strong>50+ cuộn film &amp; Darkroom:</strong> Kéo màu, grain, halation, recipes &amp; EXIF chuẩn film</div>
-          <div>✓ <strong>Hỗ trợ phát triển:</strong> Kích hoạt Pro để mở khóa toàn bộ tính năng nâng cao &amp; bản cập nhật mới</div>
+        <div class="pro-feature-list" id="proFeatureList">
+          <div>✓ <strong>Mua lẻ từng cuộn film:</strong> Chỉ <strong>25.000đ ($0.99)</strong> / cuộn vĩnh viễn</div>
+          <div>✓ <strong>Gói Full Pro (99.000đ / $3.99):</strong> Mở toàn bộ 50+ cuộn film &amp; 6 dòng máy</div>
+          <div>✓ <strong>6 cuộn cơ bản miễn phí:</strong> Gold 200, ColorPlus 200, Ultramax 400, Fuji C200, Superia 400, HP5</div>
+        </div>
+        <div style="display:grid;gap:8px;margin-bottom:10px;" id="proBuyButtonsWrap">
+          <a class="btn-pill btn-brass" id="btnBuySingleRoll" href="./vietqr.html?amount=25000" style="height:38px;justify-content:center;font-size:12px;text-decoration:none;display:none;">🎞 Mua riêng cuộn này — 25.000đ ($0.99)</a>
+          <a class="btn-pill btn-ghost" id="btnBuyFullPro" href="./vietqr.html?amount=99000" style="height:36px;justify-content:center;font-size:12px;text-decoration:none;">✦ Mở toàn bộ 50+ Film &amp; Máy — 99.000đ ($3.99)</a>
         </div>
         <div class="export-caption-box" style="margin-bottom:8px;">
-          <label class="export-caption-lbl" for="proKeyInput">Nhập mã kích hoạt (License Key)</label>
+          <label class="export-caption-lbl" for="proKeyInput" id="proKeyInputLabel">Nhập mã kích hoạt (TLAB-ROLL-... hoặc TLAB-PRO-...)</label>
           <div class="pro-key-row">
-            <input type="text" id="proKeyInput" class="export-caption-input" maxlength="48" placeholder="VD: TLAB-PRO-XXXX-XXXX" autocomplete="off" style="flex:1;text-transform:uppercase;font-family:var(--mono);" />
+            <input type="text" id="proKeyInput" class="export-caption-input" maxlength="48" placeholder="TLAB-ROLL-XXXX-XXXX / TLAB-PRO-XXXX-XXXX" autocomplete="off" style="flex:1;text-transform:uppercase;font-family:var(--mono);" />
             <button class="btn-pill btn-brass" id="btnActivateProKey" type="button" style="height:34px;padding:0 14px;font-size:12px;">Kích hoạt</button>
           </div>
           <div class="pro-key-msg" id="proKeyMsg"></div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <a class="btn-pill btn-ghost" href="./vietqr.html" style="height:36px;justify-content:center;font-size:12px;text-decoration:none;">🛒 Mua mã Pro (VietQR)</a>
+        <div style="display:grid;grid-template-columns:1fr;gap:8px;">
           <button class="btn-pill btn-ghost" id="btnResetProKey" type="button" style="height:36px;justify-content:center;font-size:12px;display:none;">Hủy kích hoạt</button>
           <button class="btn-pill btn-ghost" id="btnProLater" type="button" style="height:36px;justify-content:center;font-size:12px;">Đóng</button>
         </div>
@@ -9871,7 +9874,7 @@
     focusPos: 0.45,
     afTargetPos: 0.45,
     focusPoint: { x: 0.5, y: 0.48 },
-    filmId: 'kodak-portra-400',
+    filmId: 'kodak-gold-200',
     recentFilmIds: [],
     filmBrandFilter: 'all',
     pickerTab: 'camera',
@@ -12334,7 +12337,7 @@
           : '';
         btn.innerHTML = `
           <button class="picker-info-btn" type="button" title="${escapeHtml(f.name)} info" aria-label="${escapeHtml(f.name)} info">i</button>
-          ${locked ? '<span class="pro-lock-badge">🔒 PRO</span>' : ''}
+          ${locked ? `<span class="pro-lock-badge">${getAppLang() === 'en' ? '🔒 $0.99' : '🔒 25k'}</span>` : ''}
           ${vibeMeta ? `<span class="picker-vibe-badge ${vibeMeta.className}" title="${escapeHtml(vibeMeta.label)}">${vibeMeta.badge}</span>` : ''}
           ${badgeHtml}
           <div class="combo-card-art">${renderFilmArt(f.id, f.name)}</div>
@@ -13223,20 +13226,15 @@
   }
 
   const PRO_STORAGE_KEY = 'tlab_pro_license_v1';
+  const UNLOCKED_FILMS_KEY = 'tlab_unlocked_films_v1';
   const PRO_BODY_IDS = new Set(['hasselblad-500cm', 'half-frame', 'instax']);
-  const PRO_FILM_IDS = new Set([
-    'fuji-natura-1600',
-    'fuji-velvia-50',
-    'adox-color-mission',
-    'amber-t800',
-    'harman-phoenix-200',
-    'harman-red-125',
-    'ilford-delta-3200',
-    'lomochrome-metropolis',
-    'lomochrome-purple',
-    'lomochrome-turquoise',
-    'orwo-nc400',
-    'orwo-nc500'
+  const FREE_FILM_IDS = new Set([
+    'kodak-gold-200',
+    'kodak-colorplus-200',
+    'kodak-ultramax-400',
+    'fuji-c200',
+    'fuji-superia-400',
+    'ilford-hp5'
   ]);
 
   function getProLicense() {
@@ -13250,6 +13248,23 @@
     }
   }
 
+  function getUnlockedFilmIds() {
+    try {
+      const raw = localStorage.getItem(UNLOCKED_FILMS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function unlockFilmId(filmId) {
+    if (!filmId) return;
+    const set = getUnlockedFilmIds();
+    set.add(filmId);
+    try { localStorage.setItem(UNLOCKED_FILMS_KEY, JSON.stringify([...set])); } catch (_) {}
+  }
+
   function isProUnlocked() {
     return Boolean(getProLicense()?.active);
   }
@@ -13259,13 +13274,19 @@
   }
 
   function isFilmProLocked(filmId) {
-    return PRO_FILM_IDS.has(filmId) && !isProUnlocked();
+    if (isProUnlocked()) return false;
+    if (FREE_FILM_IDS.has(filmId)) return false;
+    return !getUnlockedFilmIds().has(filmId);
   }
 
   function selectFilmStock(filmId) {
     if (isFilmProLocked(filmId)) {
-      openProLicenseSheet();
-      showToast('✦ Cuộn film này thuộc gói T-Lab Pro');
+      openProLicenseSheet(filmId);
+      const fObj = FILM_STOCKS.find(x => x.id === filmId);
+      const fName = fObj ? fObj.name : filmId;
+      showToast(getAppLang() === 'en'
+        ? `🎞 ${fName}: $0.99 / roll or unlock all with Pro`
+        : `🎞 ${fName}: 25.000đ / cuộn hoặc mở tất cả với Pro`);
       return;
     }
     state.labOriginalMode = false;
@@ -20928,10 +20949,32 @@
   const btnResetProKey = document.getElementById('btnResetProKey');
   const btnProLater = document.getElementById('btnProLater');
 
+  let pendingUnlockFilmId = null;
+  const proSheetTitle = document.getElementById('proSheetTitle');
+  const btnBuySingleRoll = document.getElementById('btnBuySingleRoll');
+  const btnBuyFullPro = document.getElementById('btnBuyFullPro');
+
   function computeProChecksum(seed) {
     const clean = String(seed || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     let h = 2166136261;
     const str = `${clean}:TLAB2026`;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < 4; i++) {
+      out += alphabet[(h >>> (i * 5)) & 31];
+    }
+    return out;
+  }
+
+  function computeRollChecksum(filmId, seed) {
+    const cleanFilm = String(filmId || '').toUpperCase().trim();
+    const cleanSeed = String(seed || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    let h = 2166136261;
+    const str = `${cleanFilm}:${cleanSeed}:TLABROLL2026`;
     for (let i = 0; i < str.length; i++) {
       h ^= str.charCodeAt(i);
       h = Math.imul(h, 16777619);
@@ -20950,6 +20993,13 @@
     return computeProChecksum(m[1]) === m[2];
   }
 
+  function isValidOfflineRollKey(rawKey, filmId) {
+    if (!filmId) return false;
+    const m = String(rawKey || '').trim().toUpperCase().match(/^TLAB-ROLL-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
+    if (!m) return false;
+    return computeRollChecksum(filmId, m[1]) === m[2];
+  }
+
   const camProBadgeBtn = document.getElementById('btnCamProBadge');
 
   function syncProUI() {
@@ -20964,8 +21014,11 @@
       camProBadgeBtn.classList.toggle('is-pro', active);
     }
     if (proStatusPill) {
-      proStatusPill.textContent = active ? '✦ T-LAB PRO ACTIVE' : 'FREE PLAN';
-      proStatusPill.classList.toggle('is-pro', active);
+      const unlockedCount = getUnlockedFilmIds().size;
+      proStatusPill.textContent = active
+        ? '✦ T-LAB PRO ACTIVE'
+        : (unlockedCount > 0 ? `FREE + ${unlockedCount} ROLL` : 'FREE PLAN');
+      proStatusPill.classList.toggle('is-pro', active || unlockedCount > 0);
     }
     const settingsProPill = document.getElementById('settingsProPill');
     if (settingsProPill) {
@@ -20984,11 +21037,35 @@
     if (typeof renderComboPickerSheet === 'function') renderComboPickerSheet();
   }
 
-  camProBadgeBtn?.addEventListener('click', openProLicenseSheet);
+  camProBadgeBtn?.addEventListener('click', () => openProLicenseSheet(null));
 
-  function openProLicenseSheet() {
+  function openProLicenseSheet(filmId = null) {
     document.getElementById('labMenuPopover')?.classList.remove('open');
     document.getElementById('btnLabMenu')?.setAttribute('aria-expanded', 'false');
+    pendingUnlockFilmId = (typeof filmId === 'string' && filmId) ? filmId : null;
+    const filmObj = pendingUnlockFilmId ? FILM_STOCKS.find(x => x.id === pendingUnlockFilmId) : null;
+    const isEn = getAppLang() === 'en';
+    if (proSheetTitle) {
+      proSheetTitle.textContent = filmObj
+        ? (isEn ? `✦ Unlock: ${filmObj.name}` : `✦ Mở khóa: ${filmObj.name}`)
+        : '✦ T-Lab Film Pro';
+    }
+    if (btnBuySingleRoll) {
+      if (filmObj) {
+        btnBuySingleRoll.style.display = 'inline-flex';
+        btnBuySingleRoll.href = `./vietqr.html?film=${encodeURIComponent(filmObj.id)}&name=${encodeURIComponent(filmObj.name)}&amount=25000`;
+        btnBuySingleRoll.textContent = isEn
+          ? `🎞 Unlock ${filmObj.name} — $0.99 (25k)`
+          : `🎞 Mua riêng ${filmObj.name} — 25.000đ ($0.99)`;
+      } else {
+        btnBuySingleRoll.style.display = 'none';
+      }
+    }
+    if (btnBuyFullPro) {
+      btnBuyFullPro.textContent = isEn
+        ? '✦ Unlock All 50+ Films & Cameras — $3.99 (99k)'
+        : '✦ Mở toàn bộ 50+ Film & Máy — 99.000đ ($3.99)';
+    }
     if (proKeyMsg) {
       proKeyMsg.textContent = '';
       proKeyMsg.className = 'pro-key-msg';
@@ -21008,6 +21085,26 @@
         proKeyMsg.textContent = getAppLang() === 'en' ? 'Please enter a license key.' : 'Vui lòng nhập mã kích hoạt.';
         proKeyMsg.className = 'pro-key-msg is-err';
       }
+      return;
+    }
+
+    if (pendingUnlockFilmId && isValidOfflineRollKey(rawKey, pendingUnlockFilmId)) {
+      const targetFilmId = pendingUnlockFilmId;
+      const filmObj = FILM_STOCKS.find(x => x.id === targetFilmId);
+      unlockFilmId(targetFilmId);
+      if (proKeyInput) proKeyInput.value = '';
+      if (proKeyMsg) {
+        proKeyMsg.textContent = getAppLang() === 'en'
+          ? `✓ Unlocked ${filmObj?.name || targetFilmId}!`
+          : `✓ Đã mở khóa ${filmObj?.name || targetFilmId}!`;
+        proKeyMsg.className = 'pro-key-msg is-ok';
+      }
+      syncProUI();
+      selectFilmStock(targetFilmId);
+      closeProLicenseSheet();
+      showToast(getAppLang() === 'en'
+        ? `🎞 Unlocked ${filmObj?.name || targetFilmId}`
+        : `🎞 Đã mở khóa ${filmObj?.name || targetFilmId}`);
       return;
     }
 
@@ -21032,8 +21129,8 @@
     if (!verified) {
       if (proKeyMsg) {
         proKeyMsg.textContent = getAppLang() === 'en'
-          ? 'Invalid key. Please check format TLAB-PRO-XXXX-XXXX.'
-          : 'Mã chưa hợp lệ. Kiểm tra lại định dạng TLAB-PRO-XXXX-XXXX.';
+          ? 'Invalid key. Use TLAB-ROLL-XXXX-XXXX or TLAB-PRO-XXXX-XXXX.'
+          : 'Mã chưa hợp lệ. Kiểm tra định dạng TLAB-ROLL-... hoặc TLAB-PRO-...';
         proKeyMsg.className = 'pro-key-msg is-err';
       }
       return;
@@ -21055,6 +21152,12 @@
       proKeyMsg.className = 'pro-key-msg is-ok';
     }
     syncProUI();
+    if (pendingUnlockFilmId) {
+      const fId = pendingUnlockFilmId;
+      pendingUnlockFilmId = null;
+      selectFilmStock(fId);
+      closeProLicenseSheet();
+    }
     showToast(getAppLang() === 'en' ? '✦ T-Lab Film Pro activated' : '✦ Đã kích hoạt T-Lab Film Pro');
   }
 
@@ -21161,6 +21264,9 @@
     const code = lang === 'en' ? 'en' : 'vi';
     try { localStorage.setItem(LANG_STORAGE_KEY, code); } catch (_) {}
     applyAppLang(code);
+    const filmTrackEl = document.getElementById('pickerFilmTrack');
+    if (filmTrackEl) delete filmTrackEl.dataset.filterKey;
+    if (typeof renderComboPickerSheet === 'function') renderComboPickerSheet();
     showToast(code === 'en' ? '🌐 Language: English' : '🌐 Ngôn ngữ: Tiếng Việt');
   }
 
