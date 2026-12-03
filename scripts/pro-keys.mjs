@@ -42,6 +42,7 @@ if (mode === 'roll') {
   const featureId = process.argv[3];
   if (!featureId) {
     console.error('Usage: node scripts/pro-keys.mjs feature <featureId> [count]');
+    console.error('Features: slr-zoom | body-medium-6x6 | body-half-frame | body-instax');
     process.exit(1);
   }
   const count = Math.max(1, Number(process.argv[4] || 5));

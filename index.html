@@ -6671,6 +6671,51 @@
       right: 5px;
       top: 4px;
     }
+    .lab-gear-row.is-pro-locked { position: relative; }
+    .lab-gear-row .pro-lock-badge {
+      left: auto;
+      right: 8px;
+      top: 8px;
+    }
+    .pro-single-features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .pro-feat-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 168, 83, 0.35);
+      background: rgba(212, 168, 83, 0.08);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .pro-feat-chip:hover {
+      border-color: rgba(212, 168, 83, 0.7);
+      background: rgba(212, 168, 83, 0.16);
+    }
+    .pro-feat-chip.is-unlocked {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #a7f3d0;
+    }
+    .pro-feat-chip-price {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: #f3d28a;
+      flex-shrink: 0;
+    }
+    .pro-feat-chip.is-unlocked .pro-feat-chip-price {
+      color: #34d399;
+    }
     .cam-settings-btn {
       width: 24px;
       height: 24px;
@@ -7818,6 +7863,7 @@
         </div>
         <div style="display:grid;gap:8px;margin-bottom:10px;" id="proBuyButtonsWrap">
           <a class="btn-pill btn-brass" id="btnBuySingleRoll" href="./vietqr.html?amount=25000" style="height:38px;justify-content:center;font-size:12px;text-decoration:none;display:none;">🎞 Mua riêng mục này — 25.000đ ($0.99)</a>
+          <div class="pro-single-features" id="proSingleFeaturesWrap" style="display:none;"></div>
           <a class="btn-pill btn-ghost" id="btnBuyFullPro" href="./vietqr.html?amount=100000" style="height:36px;justify-content:center;font-size:12px;text-decoration:none;">✦ Mở toàn bộ 50+ Film, Máy &amp; Lens Zoom — 100.000đ ($3.99)</a>
         </div>
         <div class="export-caption-box" style="margin-bottom:8px;">
@@ -10491,12 +10537,52 @@
   const UNLOCKED_FILMS_KEY = 'tlab_unlocked_films_v1';
   const UNLOCKED_FEATURES_KEY = 'tlab_unlocked_features_v1';
   const SLR_ZOOM_FEATURE_ID = 'slr-zoom';
+  const BODY_FEATURE_MAP = {
+    'hasselblad-500cm': 'body-medium-6x6',
+    'half-frame': 'body-half-frame',
+    'instax': 'body-instax'
+  };
   const PRO_FEATURES = {
     [SLR_ZOOM_FEATURE_ID]: {
       id: SLR_ZOOM_FEATURE_ID,
       nameVi: 'Lens Zoom SLR (28-70mm f/2.8)',
       nameEn: 'SLR Zoom Lens (28-70mm f/2.8)',
+      shortVi: 'Zoom SLR',
+      shortEn: 'SLR Zoom',
       icon: '🔭',
+      priceVnd: 25000,
+      priceUsd: '$0.99'
+    },
+    'body-medium-6x6': {
+      id: 'body-medium-6x6',
+      bodyId: 'hasselblad-500cm',
+      nameVi: 'Máy Medium 6×6 (120)',
+      nameEn: 'Medium 6×6 (120) Camera',
+      shortVi: 'Medium 6×6',
+      shortEn: 'Medium 6×6',
+      icon: '📷',
+      priceVnd: 25000,
+      priceUsd: '$0.99'
+    },
+    'body-half-frame': {
+      id: 'body-half-frame',
+      bodyId: 'half-frame',
+      nameVi: 'Máy Half-frame (2-in-1)',
+      nameEn: 'Half-frame (2-in-1) Camera',
+      shortVi: 'Half-frame',
+      shortEn: 'Half-frame',
+      icon: '🎞',
+      priceVnd: 25000,
+      priceUsd: '$0.99'
+    },
+    'body-instax': {
+      id: 'body-instax',
+      bodyId: 'instax',
+      nameVi: 'Máy Instant (+ Instax Mini)',
+      nameEn: 'Instant Camera (+ Instax Mini)',
+      shortVi: 'Instant',
+      shortEn: 'Instant',
+      icon: '⚡',
       priceVnd: 25000,
       priceUsd: '$0.99'
     }
@@ -10560,13 +10646,21 @@
     return Boolean(getProLicense()?.active);
   }
 
+  function getBodyFeatureId(bodyId) {
+    return BODY_FEATURE_MAP[bodyId] || null;
+  }
+
   function isBodyProLocked(bodyId) {
-    return PRO_BODY_IDS.has(bodyId) && !isProUnlocked();
+    if (!PRO_BODY_IDS.has(bodyId)) return false;
+    if (isProUnlocked()) return false;
+    const featId = getBodyFeatureId(bodyId);
+    return featId ? isFeatureProLocked(featId) : true;
   }
 
   function isFilmProLocked(filmId) {
     if (isProUnlocked()) return false;
     if (FREE_FILM_IDS.has(filmId)) return false;
+    if (filmId === 'fuji-instax-mini' && !isFeatureProLocked('body-instax')) return false;
     return !getUnlockedFilmIds().has(filmId);
   }
 
@@ -12669,7 +12763,7 @@
         btn.className = `picker-tile${locked ? ' is-pro-locked' : ''}`;
         btn.title = `${m.name} · ${m.formatLabel}`;
         btn.innerHTML = `
-          ${locked ? '<span class="pro-lock-badge">🔒 PRO</span>' : ''}
+          ${locked ? `<span class="pro-lock-badge">${getAppLang() === 'en' ? '🔒 $0.99' : '🔒 25k'}</span>` : ''}
           <div class="combo-card-art">${renderBodyArt(m.id, m.name)}</div>
           <span class="picker-tile-name">${escapeHtml(m.name)}</span>
           <span class="picker-tile-sub">${escapeHtml(m.formatLabel)}</span>
@@ -12974,11 +13068,13 @@
         `;
         const listEl = dd.querySelector('#labGearBodyList');
         VIEWFINDER_MODES.forEach(m => {
+          const locked = isBodyProLocked(m.id);
           const row = document.createElement('button');
           row.type = 'button';
           row.dataset.id = m.id;
-          row.className = 'lab-gear-row';
+          row.className = `lab-gear-row${locked ? ' is-pro-locked' : ''}`;
           row.innerHTML = `
+            ${locked ? `<span class="pro-lock-badge">${getAppLang() === 'en' ? '🔒 $0.99' : '🔒 25k'}</span>` : ''}
             <div class="lab-gear-row-art">${renderBodyArt(m.id, m.name)}</div>
             <div class="lab-gear-row-meta">
               <div class="lab-gear-row-top">
@@ -13144,14 +13240,16 @@
         }
         filteredFilms.forEach(f => {
           const isRec = POPULAR_BEST_FILM_SET.has(f.id);
+          const locked = isFilmProLocked(f.id);
           const vibeMeta = f.vibe ? FILM_VIBE_META[f.vibe] : null;
           const btn = document.createElement('div');
           btn.setAttribute('role', 'button');
           btn.tabIndex = 0;
           btn.dataset.id = f.id;
-          btn.className = `picker-tile${isRec ? ' is-rec' : ''}`;
+          btn.className = `picker-tile${isRec ? ' is-rec' : ''}${locked ? ' is-pro-locked' : ''}`;
           btn.innerHTML = `
             <button class="picker-info-btn" type="button" title="${escapeHtml(f.name)} info" aria-label="${escapeHtml(f.name)} info">i</button>
+            ${locked ? `<span class="pro-lock-badge">${getAppLang() === 'en' ? '🔒 $0.99' : '🔒 25k'}</span>` : ''}
             ${vibeMeta ? `<span class="picker-vibe-badge ${vibeMeta.className}" title="${escapeHtml(vibeMeta.label)}">${vibeMeta.badge}</span>` : ''}
             ${isRec ? '<span class="picker-rec-badge" title="Popular & Recommended film">★ Best</span>' : ''}
             <div class="combo-card-art">${renderFilmArt(f.id, f.name)}</div>
@@ -13371,8 +13469,11 @@
         const modeFocals = getModeFocals(mId);
         const matchedFocal = modeFocals.find(f => f.id === fId) || modeFocals[0];
         if (isBodyProLocked(mId)) {
-          openProLicenseSheet(null, null);
-          showToast(getAppLang() === 'en' ? '✦ This camera body is part of T-Lab Pro' : '✦ Dòng máy này thuộc gói T-Lab Pro');
+          const bObj = VIEWFINDER_MODES.find(m => m.id === mId);
+          openProLicenseSheet(null, getBodyFeatureId(mId));
+          showToast(getAppLang() === 'en'
+            ? `📷 ${bObj?.name || mId}: $0.99 feature or unlock all with Pro`
+            : `📷 ${bObj?.name || mId}: 25.000đ mở tính năng hoặc mở tất cả với Pro`);
           return;
         }
         if (isLensProLocked(mId, matchedFocal)) {
@@ -13824,12 +13925,14 @@
   }
 
   function selectViewfinderMode(modeId) {
+    const mode = VIEWFINDER_MODES.find(m => m.id === modeId) || VIEWFINDER_MODES[0];
     if (isBodyProLocked(modeId)) {
-      openProLicenseSheet();
-      showToast(getAppLang() === 'en' ? '✦ This camera body is part of T-Lab Pro' : '✦ Dòng máy này thuộc gói T-Lab Pro');
+      openProLicenseSheet(null, getBodyFeatureId(modeId));
+      showToast(getAppLang() === 'en'
+        ? `📷 ${mode.name}: $0.99 feature or unlock all with Pro`
+        : `📷 ${mode.name}: 25.000đ mở tính năng hoặc mở tất cả với Pro`);
       return;
     }
-    const mode = VIEWFINDER_MODES.find(m => m.id === modeId) || VIEWFINDER_MODES[0];
     resetPnsTransientState();
     state.bodyId = mode.id;
     state.camAELocked = false;
@@ -13867,11 +13970,13 @@
       state.filmBrandFilter = nextFocal.recScene;
     }
     const compatibleFilms = getCompatibleFilmsForBody(mode.id);
-    if (compatibleFilms.length && !compatibleFilms.some(f => f.id === state.filmId)) {
-      const compatibleSet = new Set(compatibleFilms.map(f => f.id));
-      state.filmId = (nextFocal.recFilms || []).find(id => compatibleSet.has(id))
-        || (mode.recFilms || []).find(id => compatibleSet.has(id))
-        || compatibleFilms[0].id;
+    const unlockedCompat = compatibleFilms.filter(f => !isFilmProLocked(f.id));
+    const filmPool = unlockedCompat.length ? unlockedCompat : compatibleFilms;
+    if (filmPool.length && (!compatibleFilms.some(f => f.id === state.filmId) || isFilmProLocked(state.filmId))) {
+      const poolSet = new Set(filmPool.map(f => f.id));
+      state.filmId = (nextFocal.recFilms || []).find(id => poolSet.has(id))
+        || (mode.recFilms || []).find(id => poolSet.has(id))
+        || filmPool[0].id;
     }
     const { lens } = getSelectedGear();
     state.bloom = lens.bloomBase;
@@ -21585,18 +21690,46 @@
         proSheetTitle.textContent = '✦ T-Lab Film Pro';
       }
     }
+    const proSingleFeaturesWrap = document.getElementById('proSingleFeaturesWrap');
     if (proFeatureList) {
       proFeatureList.innerHTML = isEn
         ? `
-          <div>✓ <strong>Single Film or Feature:</strong> Only <strong>$0.99 (25,000đ)</strong> lifetime (1 film roll or SLR Zoom lens)</div>
+          <div>✓ <strong>Single Film or Feature:</strong> Only <strong>$0.99 (25,000đ)</strong> lifetime (any film, SLR Zoom, Medium 6×6, Half-frame or Instant)</div>
           <div>✓ <strong>Full Pro ($3.99 / 100,000đ):</strong> Unlock all 50+ films, 6 camera bodies &amp; SLR Zoom lens</div>
           <div>✓ <strong>6 Free Classic Films:</strong> Gold 200, ColorPlus 200, Ultramax 400, Fuji C200, Superia 400, HP5</div>
         `
         : `
-          <div>✓ <strong>Mua lẻ cuộn film / tính năng:</strong> Chỉ <strong>25.000đ ($0.99)</strong> (1 cuộn film hoặc Lens Zoom SLR)</div>
+          <div>✓ <strong>Mua lẻ cuộn film / tính năng:</strong> Chỉ <strong>25.000đ ($0.99)</strong> (Film lẻ, Zoom SLR, Medium 6×6, Half-frame hoặc Instant)</div>
           <div>✓ <strong>Gói Full Pro (100.000đ / $3.99):</strong> Mở toàn bộ 50+ cuộn film, 6 dòng máy &amp; Lens Zoom SLR</div>
           <div>✓ <strong>6 cuộn cơ bản miễn phí:</strong> Gold 200, ColorPlus 200, Ultramax 400, Fuji C200, Superia 400, HP5</div>
         `;
+    }
+    if (proSingleFeaturesWrap) {
+      if (!filmObj && !featObj && !isProUnlocked()) {
+        proSingleFeaturesWrap.style.display = 'grid';
+        proSingleFeaturesWrap.innerHTML = '';
+        Object.values(PRO_FEATURES).forEach(feat => {
+          const unlocked = !isFeatureProLocked(feat.id);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `pro-feat-chip${unlocked ? ' is-unlocked' : ''}`;
+          const lbl = isEn ? feat.shortEn : feat.shortVi;
+          const priceLbl = unlocked ? '✓' : (isEn ? feat.priceUsd : '25k');
+          chip.innerHTML = `<span>${feat.icon} ${escapeHtml(lbl)}</span><span class="pro-feat-chip-price">${priceLbl}</span>`;
+          chip.addEventListener('click', () => {
+            if (unlocked) {
+              if (feat.bodyId) selectViewfinderMode(feat.bodyId);
+              else if (feat.id === SLR_ZOOM_FEATURE_ID && state.bodyId === 'slr') selectFocalOption('28-70mm');
+              closeProLicenseSheet();
+              return;
+            }
+            openProLicenseSheet(null, feat.id);
+          });
+          proSingleFeaturesWrap.appendChild(chip);
+        });
+      } else {
+        proSingleFeaturesWrap.style.display = 'none';
+      }
     }
     if (btnBuySingleRoll) {
       if (filmObj) {
@@ -21700,7 +21833,9 @@
       }
       pendingUnlockFeatureId = null;
       syncProUI();
-      if (matchedFeatId === SLR_ZOOM_FEATURE_ID && state.bodyId === 'slr') {
+      if (featObj?.bodyId) {
+        selectViewfinderMode(featObj.bodyId);
+      } else if (matchedFeatId === SLR_ZOOM_FEATURE_ID && state.bodyId === 'slr') {
         selectFocalOption('28-70mm');
       }
       closeProLicenseSheet();
@@ -21759,8 +21894,11 @@
       closeProLicenseSheet();
     } else if (pendingUnlockFeatureId) {
       const featId = pendingUnlockFeatureId;
+      const featObj = PRO_FEATURES[featId];
       pendingUnlockFeatureId = null;
-      if (featId === SLR_ZOOM_FEATURE_ID && state.bodyId === 'slr') {
+      if (featObj?.bodyId) {
+        selectViewfinderMode(featObj.bodyId);
+      } else if (featId === SLR_ZOOM_FEATURE_ID && state.bodyId === 'slr') {
         selectFocalOption('28-70mm');
       }
       closeProLicenseSheet();
