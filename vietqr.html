@@ -353,6 +353,7 @@
 
     document.getElementById('btnToggleLang').addEventListener('click', () => {
       currentLang = currentLang === 'en' ? 'vi' : 'en';
+      try { localStorage.setItem('tlab_lang_v1', currentLang); } catch (_) {}
       renderPaymentPage();
     });
     document.getElementById('btnCopyAcc').addEventListener('click', e => {

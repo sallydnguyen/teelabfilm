@@ -61,7 +61,8 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 14px;
+      flex-wrap: wrap;
+      gap: 12px;
       font-size: 13px;
       color: var(--muted);
     }
@@ -69,6 +70,17 @@
       text-decoration: none;
     }
     .nav-links a:hover { color: var(--text); }
+    .lang-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-pill:hover { color: var(--text); }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -208,100 +220,262 @@
         <span>T-Lab Film</span>
       </a>
       <div class="nav-links">
-        <a href="#install">Cài PWA</a>
-        <a href="#pricing">Gói Pro</a>
-        <a href="#privacy">Quyền riêng tư</a>
-        <a class="btn btn-primary" href="./index.html" style="padding:8px 14px;font-size:12.5px;">Mở App</a>
+        <a href="#install" id="navInstall">Cài PWA</a>
+        <a href="#pricing" id="navPricing">Gói Pro</a>
+        <a href="#privacy" id="navPrivacy">Quyền riêng tư</a>
+        <button class="lang-pill" id="btnToggleLang" type="button">🇬🇧 English</button>
+        <a class="btn btn-primary" id="navOpenApp" href="./index.html" style="padding:8px 14px;font-size:12.5px;">Mở App</a>
       </div>
     </nav>
 
     <section class="hero">
-      <span class="hero-badge">35mm &amp; 120 Analog Camera · PWA</span>
-      <h1>Chụp &amp; tráng film cổ điển ngay trên điện thoại</h1>
-      <p>
+      <span class="hero-badge" id="heroBadge">35mm &amp; 120 Analog Camera · PWA</span>
+      <h1 id="heroTitle">Chụp &amp; tráng film cổ điển ngay trên điện thoại</h1>
+      <p id="heroDesc">
         T-Lab Film mô phỏng ống ngắm quang học, 6 dòng máy film huyền thoại, hơn 50 cuộn film màu &amp; đen trắng cùng phòng tối Darkroom xử lý hoàn toàn offline trên thiết bị.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="./index.html">📷 Mở T-Lab Film ngay</a>
-        <a class="btn" href="#install">📲 Hướng dẫn cài như App (0đ)</a>
+        <a class="btn btn-primary" id="heroBtnOpen" href="./index.html">📷 Mở T-Lab Film ngay</a>
+        <a class="btn" id="heroBtnInstall" href="#install">📲 Hướng dẫn cài như App (0đ)</a>
       </div>
     </section>
 
     <section class="section">
-      <h2>Điểm nổi bật</h2>
+      <h2 id="highlightsHeading">Điểm nổi bật</h2>
       <div class="grid">
         <div class="card">
-          <h3>6 Dòng Máy Film</h3>
-          <p>SLR, Rangefinder, PnS Compact, Medium 6×6, Half-frame 2-in-1 và Instant với ống ngắm riêng biệt.</p>
+          <h3 id="feat1Title">6 Dòng Máy Film</h3>
+          <p id="feat1Desc">SLR, Rangefinder, PnS Compact, Medium 6×6, Half-frame 2-in-1 và Instant với ống ngắm riêng biệt.</p>
         </div>
         <div class="card">
-          <h3>50+ Cuộn Film &amp; Lens</h3>
-          <p>Từ Portra, Gold, CineStill đến Ilford HP5, kết hợp các tiêu cự 28mm, 35mm, 50mm, 80mm, 85mm.</p>
+          <h3 id="feat2Title">50+ Cuộn Film &amp; Lens</h3>
+          <p id="feat2Desc">Từ Portra, Gold, CineStill đến Ilford HP5, kết hợp các tiêu cự 28mm, 35mm, 50mm, 80mm, 85mm và lens zoom SLR 28-70mm f/2.8.</p>
         </div>
         <div class="card">
-          <h3>Darkroom &amp; EXIF Film</h3>
-          <p>Tinh chỉnh grain, halation, date stamp, lưu Recipe và ghi thông số máy/lens/film vào thẻ EXIF.</p>
+          <h3 id="feat3Title">Darkroom &amp; EXIF Film</h3>
+          <p id="feat3Desc">Tinh chỉnh grain, halation, date stamp, lưu Recipe và ghi thông số máy/lens/film vào thẻ EXIF.</p>
         </div>
         <div class="card">
-          <h3>100% Offline &amp; Riêng tư</h3>
-          <p>Ảnh được xử lý trực tiếp trên máy bạn bằng WebGL/Canvas, không tải lên máy chủ bên thứ ba.</p>
+          <h3 id="feat4Title">100% Offline &amp; Riêng tư</h3>
+          <p id="feat4Desc">Ảnh được xử lý trực tiếp trên máy bạn bằng WebGL/Canvas, không tải lên máy chủ bên thứ ba.</p>
         </div>
       </div>
     </section>
 
     <section class="section" id="install">
-      <h2>Cài T-Lab Film lên màn hình chính (0đ)</h2>
+      <h2 id="installHeading">Cài T-Lab Film lên màn hình chính (0đ)</h2>
       <div class="grid">
         <div class="card">
-          <h3>iPhone / iPad (Safari)</h3>
-          <p>Mở <strong>T-Lab Film</strong> bằng Safari → bấm nút <strong>Share</strong> (ô vuông mũi tên lên) → chọn <strong>Add to Home Screen</strong> → <strong>Add</strong>.</p>
+          <h3 id="installIosTitle">iPhone / iPad (Safari)</h3>
+          <p id="installIosDesc">Mở <strong>T-Lab Film</strong> bằng Safari → bấm nút <strong>Share</strong> (ô vuông mũi tên lên) → chọn <strong>Add to Home Screen</strong> → <strong>Add</strong>.</p>
         </div>
         <div class="card">
-          <h3>Android (Chrome)</h3>
-          <p>Mở bằng Chrome → bấm menu <strong>⋮</strong> góc trên phải → chọn <strong>Install app (Cài đặt ứng dụng)</strong>.</p>
+          <h3 id="installAndroidTitle">Android (Chrome)</h3>
+          <p id="installAndroidDesc">Mở bằng Chrome → bấm menu <strong>⋮</strong> góc trên phải → chọn <strong>Install app (Cài đặt ứng dụng)</strong>.</p>
         </div>
       </div>
     </section>
 
     <section class="section" id="pricing">
-      <h2>Phiên bản &amp; Kích hoạt Pro</h2>
+      <h2 id="pricingHeading">Phiên bản &amp; Kích hoạt Pro</h2>
       <div class="pricing-grid">
         <div class="price-card">
-          <div style="font-weight:700;font-size:16px;">T-Lab Free</div>
-          <div class="price-val">0đ</div>
-          <ul class="price-list">
+          <div style="font-weight:700;font-size:16px;" id="freePlanTitle">T-Lab Free</div>
+          <div class="price-val" id="freePlanPrice">0đ</div>
+          <ul class="price-list" id="freePlanList">
             <li>Chụp ảnh qua Camera Viewfinder &amp; Darkroom</li>
-            <li>Đầy đủ các dòng máy, lens &amp; film phổ thông</li>
+            <li>SLR, Rangefinder, PnS, các ống kính prime &amp; 6 cuộn film cơ bản</li>
             <li>Cài PWA toàn màn hình &amp; chạy offline</li>
           </ul>
-          <a class="btn" href="./index.html" style="margin-top:auto;">Dùng miễn phí ngay</a>
+          <a class="btn" id="freePlanCta" href="./index.html" style="margin-top:auto;">Dùng miễn phí ngay</a>
         </div>
         <div class="price-card pro">
-          <div style="font-weight:700;font-size:16px;">✦ T-Lab Pro (Trọn đời)</div>
-          <div class="price-val">Mở khóa bằng License Key</div>
-          <ul class="price-list">
-            <li>Kích hoạt huy hiệu Pro trong app (lưu offline trên máy)</li>
-            <li>Mở khóa các gói Film Recipe / tính năng Pro sắp ra mắt</li>
-            <li>Ủng hộ tác giả duy trì &amp; cập nhật cuộn film mới</li>
+          <div style="font-weight:700;font-size:16px;" id="proPlanTitle">✦ T-Lab Pro (Trọn đời)</div>
+          <div class="price-val" id="proPlanPrice">100.000đ ($3.99)</div>
+          <ul class="price-list" id="proPlanList">
+            <li>Mở khóa toàn bộ 50+ cuộn film, Medium 6×6, Half-frame, Instant &amp; Lens Zoom SLR</li>
+            <li>Hoặc mua lẻ từng cuộn film / tính năng chỉ 25.000đ ($0.99) ngay trong app</li>
+            <li>Kích hoạt bằng License Key offline, lưu vĩnh viễn trên thiết bị</li>
           </ul>
-          <a class="btn btn-primary" href="./vietqr.html" style="margin-top:auto;">Mua Pro qua VietQR</a>
+          <a class="btn btn-primary" id="proPlanCta" href="./vietqr.html" style="margin-top:auto;">Mua Pro qua VietQR / SWIFT</a>
         </div>
       </div>
     </section>
 
     <section class="section" id="privacy">
-      <h2>Quyền riêng tư (Privacy Policy)</h2>
+      <h2 id="privacyHeading">Quyền riêng tư (Privacy Policy)</h2>
       <div class="card">
-        <p>
-          <strong>T-Lab Film</strong> không thu thập, không lưu trữ và không tải ảnh của bạn lên bất kỳ máy chủ nào. Quyền Camera và Thư viện ảnh chỉ được sử dụng cục bộ trên thiết bị để chụp và lưu ảnh thành phẩm. Các tùy chỉnh và mã kích hoạt được lưu trong bộ nhớ trình duyệt (`localStorage`) của chính bạn.
+        <p id="privacyBody">
+          <strong>T-Lab Film</strong> không thu thập, không lưu trữ và không tải ảnh của bạn lên bất kỳ máy chủ nào. Quyền Camera và Thư viện ảnh chỉ được sử dụng cục bộ trên thiết bị để chụp và lưu ảnh thành phẩm. Các tùy chỉnh và mã kích hoạt được lưu trong bộ nhớ trình duyệt (<code>localStorage</code>) của chính bạn.
         </p>
       </div>
     </section>
 
     <footer class="footer">
-      <span>© T-Lab Film — 35mm &amp; 120 Analog Camera</span>
-      <a href="./index.html">Quay lại ứng dụng</a>
+      <span id="footerCopy">© T-Lab Film — 35mm &amp; 120 Analog Camera</span>
+      <a id="footerBack" href="./index.html">Quay lại ứng dụng</a>
     </footer>
   </div>
+
+  <script>
+    const LANG_STORAGE_KEY = 'tlab_lang_v1';
+    const params = new URLSearchParams(location.search);
+    let currentLang = params.get('lang') === 'en'
+      ? 'en'
+      : (params.get('lang') === 'vi' ? 'vi' : (localStorage.getItem(LANG_STORAGE_KEY) === 'en' ? 'en' : 'vi'));
+
+    const ABOUT_I18N = {
+      vi: {
+        docTitle: 'T-Lab Film — 35mm & 120 Analog Camera + Darkroom',
+        toggleBtn: '🇬🇧 English',
+        navInstall: 'Cài PWA',
+        navPricing: 'Gói Pro',
+        navPrivacy: 'Quyền riêng tư',
+        navOpenApp: 'Mở App',
+        heroBadge: '35mm & 120 Analog Camera · PWA',
+        heroTitle: 'Chụp & tráng film cổ điển ngay trên điện thoại',
+        heroDesc: 'T-Lab Film mô phỏng ống ngắm quang học, 6 dòng máy film huyền thoại, hơn 50 cuộn film màu & đen trắng cùng phòng tối Darkroom xử lý hoàn toàn offline trên thiết bị.',
+        heroBtnOpen: '📷 Mở T-Lab Film ngay',
+        heroBtnInstall: '📲 Hướng dẫn cài như App (0đ)',
+        highlightsHeading: 'Điểm nổi bật',
+        feat1Title: '6 Dòng Máy Film',
+        feat1Desc: 'SLR, Rangefinder, PnS Compact, Medium 6×6, Half-frame 2-in-1 và Instant với ống ngắm riêng biệt.',
+        feat2Title: '50+ Cuộn Film & Lens',
+        feat2Desc: 'Từ Portra, Gold, CineStill đến Ilford HP5, kết hợp các tiêu cự 28mm, 35mm, 50mm, 80mm, 85mm và lens zoom SLR 28-70mm f/2.8.',
+        feat3Title: 'Darkroom & EXIF Film',
+        feat3Desc: 'Tinh chỉnh grain, halation, date stamp, lưu Recipe và ghi thông số máy/lens/film vào thẻ EXIF.',
+        feat4Title: '100% Offline & Riêng tư',
+        feat4Desc: 'Ảnh được xử lý trực tiếp trên máy bạn bằng WebGL/Canvas, không tải lên máy chủ bên thứ ba.',
+        installHeading: 'Cài T-Lab Film lên màn hình chính (0đ)',
+        installIosTitle: 'iPhone / iPad (Safari)',
+        installIosDesc: 'Mở <strong>T-Lab Film</strong> bằng Safari → bấm nút <strong>Share</strong> (ô vuông mũi tên lên) → chọn <strong>Add to Home Screen</strong> → <strong>Add</strong>.',
+        installAndroidTitle: 'Android (Chrome)',
+        installAndroidDesc: 'Mở bằng Chrome → bấm menu <strong>⋮</strong> góc trên phải → chọn <strong>Install app (Cài đặt ứng dụng)</strong>.',
+        pricingHeading: 'Phiên bản & Kích hoạt Pro',
+        freePlanTitle: 'T-Lab Free',
+        freePlanPrice: '0đ',
+        freePlanList: [
+          'Chụp ảnh qua Camera Viewfinder & Darkroom',
+          'SLR, Rangefinder, PnS, các ống kính prime & 6 cuộn film cơ bản',
+          'Cài PWA toàn màn hình & chạy offline'
+        ],
+        freePlanCta: 'Dùng miễn phí ngay',
+        proPlanTitle: '✦ T-Lab Pro (Trọn đời)',
+        proPlanPrice: '100.000đ ($3.99)',
+        proPlanList: [
+          'Mở khóa toàn bộ 50+ cuộn film, Medium 6×6, Half-frame, Instant & Lens Zoom SLR',
+          'Hoặc mua lẻ từng cuộn film / tính năng chỉ 25.000đ ($0.99) ngay trong app',
+          'Kích hoạt bằng License Key offline, lưu vĩnh viễn trên thiết bị'
+        ],
+        proPlanCta: 'Mua Pro qua VietQR / SWIFT',
+        privacyHeading: 'Quyền riêng tư (Privacy Policy)',
+        privacyBody: '<strong>T-Lab Film</strong> không thu thập, không lưu trữ và không tải ảnh của bạn lên bất kỳ máy chủ nào. Quyền Camera và Thư viện ảnh chỉ được sử dụng cục bộ trên thiết bị để chụp và lưu ảnh thành phẩm. Các tùy chỉnh và mã kích hoạt được lưu trong bộ nhớ trình duyệt (<code>localStorage</code>) của chính bạn.',
+        footerCopy: '© T-Lab Film — 35mm & 120 Analog Camera',
+        footerBack: 'Quay lại ứng dụng'
+      },
+      en: {
+        docTitle: 'T-Lab Film — 35mm & 120 Analog Camera + Darkroom Guide',
+        toggleBtn: '🇻🇳 Tiếng Việt',
+        navInstall: 'Install PWA',
+        navPricing: 'Pro Plan',
+        navPrivacy: 'Privacy',
+        navOpenApp: 'Open App',
+        heroBadge: '35mm & 120 Analog Camera · PWA',
+        heroTitle: 'Shoot & develop classic analog film on your phone',
+        heroDesc: 'T-Lab Film simulates optical viewfinders, 6 iconic analog camera bodies, 50+ color & B&W film stocks, and a complete Darkroom running 100% offline on your device.',
+        heroBtnOpen: '📷 Open T-Lab Film',
+        heroBtnInstall: '📲 App Install Guide (Free)',
+        highlightsHeading: 'Highlights',
+        feat1Title: '6 Analog Camera Bodies',
+        feat1Desc: 'SLR, Rangefinder, PnS Compact, Medium 6×6, Half-frame 2-in-1, and Instant with authentic optical finders.',
+        feat2Title: '50+ Film Stocks & Lenses',
+        feat2Desc: 'From Portra, Gold, and CineStill to Ilford HP5, paired with 28mm, 35mm, 50mm, 80mm, 85mm primes and the SLR 28-70mm f/2.8 zoom.',
+        feat3Title: 'Darkroom & Film EXIF',
+        feat3Desc: 'Fine-tune grain, halation, date stamp, save Recipes, and embed camera/lens/film metadata into EXIF tags.',
+        feat4Title: '100% Offline & Private',
+        feat4Desc: 'All image processing happens locally on your device via WebGL/Canvas with zero server uploads.',
+        installHeading: 'Install T-Lab Film to Home Screen (Free)',
+        installIosTitle: 'iPhone / iPad (Safari)',
+        installIosDesc: 'Open <strong>T-Lab Film</strong> in Safari → tap the <strong>Share</strong> button (square with up arrow) → choose <strong>Add to Home Screen</strong> → tap <strong>Add</strong>.',
+        installAndroidTitle: 'Android (Chrome)',
+        installAndroidDesc: 'Open in Chrome → tap the <strong>⋮</strong> menu in the top-right corner → choose <strong>Install app</strong> (or <strong>Add to Home screen</strong>).',
+        pricingHeading: 'Plans & Pro Activation',
+        freePlanTitle: 'T-Lab Free',
+        freePlanPrice: 'Free',
+        freePlanList: [
+          'Shoot with Camera Viewfinder & edit in Darkroom',
+          'SLR, Rangefinder & PnS bodies, prime lenses & 6 classic free film stocks',
+          'Full-screen PWA install & 100% offline use'
+        ],
+        freePlanCta: 'Use Free Now',
+        proPlanTitle: '✦ T-Lab Pro (Lifetime)',
+        proPlanPrice: '$3.99 (100,000đ)',
+        proPlanList: [
+          'Unlock all 50+ film stocks, Medium 6×6, Half-frame, Instant & SLR Zoom Lens',
+          'Or unlock any single film roll or Pro feature for just $0.99 (25,000đ) in-app',
+          'Offline License Key activation stored permanently on your device'
+        ],
+        proPlanCta: 'Buy Pro (VietQR / SWIFT)',
+        privacyHeading: 'Privacy Policy',
+        privacyBody: '<strong>T-Lab Film</strong> does not collect, store, or upload your photos to any server. Camera and Photo Library permissions are used strictly locally on your device to capture and save processed photos. Preferences and license keys are saved only in your browser’s <code>localStorage</code>.',
+        footerCopy: '© T-Lab Film — 35mm & 120 Analog Camera',
+        footerBack: 'Back to App'
+      }
+    };
+
+    function applyAboutLang(lang) {
+      const code = lang === 'en' ? 'en' : 'vi';
+      const t = ABOUT_I18N[code];
+      document.documentElement.lang = code;
+      document.title = t.docTitle;
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+      setText('btnToggleLang', t.toggleBtn);
+      setText('navInstall', t.navInstall);
+      setText('navPricing', t.navPricing);
+      setText('navPrivacy', t.navPrivacy);
+      setText('navOpenApp', t.navOpenApp);
+      setText('heroBadge', t.heroBadge);
+      setText('heroTitle', t.heroTitle);
+      setText('heroDesc', t.heroDesc);
+      setText('heroBtnOpen', t.heroBtnOpen);
+      setText('heroBtnInstall', t.heroBtnInstall);
+      setText('highlightsHeading', t.highlightsHeading);
+      setText('feat1Title', t.feat1Title);
+      setText('feat1Desc', t.feat1Desc);
+      setText('feat2Title', t.feat2Title);
+      setText('feat2Desc', t.feat2Desc);
+      setText('feat3Title', t.feat3Title);
+      setText('feat3Desc', t.feat3Desc);
+      setText('feat4Title', t.feat4Title);
+      setText('feat4Desc', t.feat4Desc);
+      setText('installHeading', t.installHeading);
+      setText('installIosTitle', t.installIosTitle);
+      setHtml('installIosDesc', t.installIosDesc);
+      setText('installAndroidTitle', t.installAndroidTitle);
+      setHtml('installAndroidDesc', t.installAndroidDesc);
+      setText('pricingHeading', t.pricingHeading);
+      setText('freePlanTitle', t.freePlanTitle);
+      setText('freePlanPrice', t.freePlanPrice);
+      setHtml('freePlanList', t.freePlanList.map(li => `<li>${li}</li>`).join(''));
+      setText('freePlanCta', t.freePlanCta);
+      setText('proPlanTitle', t.proPlanTitle);
+      setText('proPlanPrice', t.proPlanPrice);
+      setHtml('proPlanList', t.proPlanList.map(li => `<li>${li}</li>`).join(''));
+      setText('proPlanCta', t.proPlanCta);
+      setText('privacyHeading', t.privacyHeading);
+      setHtml('privacyBody', t.privacyBody);
+      setText('footerCopy', t.footerCopy);
+      setText('footerBack', t.footerBack);
+    }
+
+    document.getElementById('btnToggleLang')?.addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'vi' : 'en';
+      try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (_) {}
+      applyAboutLang(currentLang);
+    });
+
+    applyAboutLang(currentLang);
+  </script>
 </body>
 </html>

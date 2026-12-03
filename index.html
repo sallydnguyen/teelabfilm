@@ -5933,7 +5933,7 @@
       }
     }
 
-    /* Mobile Landscape: Keep exact same button positions as Portrait, only expand frame from portrait to landscape */
+    /* Mobile Landscape: Viewfinder on left, all controls & bottom-nav rotated to right side */
     @media (orientation: landscape) and (max-height: 580px) {
       .app-shell {
         max-width: 100vw;
@@ -5946,115 +5946,453 @@
         padding-left: env(safe-area-inset-left);
         padding-right: env(safe-area-inset-right);
       }
-      .cam-wrap {
-        padding: 3px 10px 4px;
+      .app-shell[data-active-tab="camera"] {
+        flex-direction: row;
       }
-      .cam-top-plate {
-        height: 30px;
+      .app-shell[data-active-tab="camera"] #view-camera {
+        order: 0;
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+        overflow: hidden;
       }
-      .cam-mini-logo {
+      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(144px, 20vw, 176px);
+        grid-template-rows: 28px auto minmax(0, 1fr);
+        align-items: stretch;
+        justify-content: stretch;
+        height: 100%;
+        max-height: 100%;
+        overflow: hidden;
+        gap: 4px 6px;
+        padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+      }
+      .app-shell[data-active-tab="camera"] .cam-top-plate {
+        grid-column: 1;
+        grid-row: 1;
+        height: 28px;
+        padding: 0 2px;
+      }
+      .app-shell[data-active-tab="camera"] .cam-mini-logo {
         width: 24px;
         height: 24px;
       }
-      .cam-wind-lever {
-        height: 30px;
-        min-width: 64px;
-      }
-      .cam-wind-lever svg {
-        width: 64px;
+      .app-shell[data-active-tab="camera"] .cam-wind-lever {
         height: 28px;
+        min-width: 62px;
       }
-      .cam-vf-box {
-        margin: 2px 0 3px;
+      .app-shell[data-active-tab="camera"] .cam-wind-lever svg {
+        width: 62px;
+        height: 26px;
       }
-      .vf-top-hud {
-        top: 4px;
+      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-vf-box {
+        grid-column: 1;
+        grid-row: 2 / -1;
+        margin: 0;
+        align-self: stretch;
+        height: auto;
+        min-height: 0;
+      }
+      .app-shell[data-active-tab="camera"] .vf-top-hud {
+        top: 5px;
         left: 6px;
       }
-      .vf-bottom-hud {
-        bottom: 4px;
+      .app-shell[data-active-tab="camera"] .vf-bottom-hud {
+        bottom: 5px;
         left: 6px;
         right: 6px;
-        gap: 3px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
       }
-      .vf-bottom-hud .vf-badge-btn {
+      .app-shell[data-active-tab="camera"] .vf-ev-row {
+        width: auto;
+        flex: 1 1 auto;
+        min-width: 0;
+        justify-content: flex-start;
+        gap: 4px;
+      }
+      .app-shell[data-active-tab="camera"] .vf-ev-ruler-wrap {
+        width: 108px;
+        max-width: 118px;
+        padding: 1px 5px 3px;
+      }
+      .app-shell[data-active-tab="camera"] .vf-ev-ticks {
+        font-size: 7.5px;
+        margin-bottom: 1px;
+      }
+      .app-shell[data-active-tab="camera"] .vf-hud-meta-row {
+        width: auto;
+        flex-shrink: 0;
+        gap: 4px;
+      }
+      .app-shell[data-active-tab="camera"] .vf-badge-btn {
         font-size: 8.5px;
         padding: 2px 5px;
       }
-      .vf-slr-bottom-bezel {
-        height: 22px;
-        padding: 1px 6px 2px;
-      }
-      .vf-dp1-readout {
-        gap: 6px;
-        height: 18px;
-      }
-      .vf-dp1-ap-wrap,
-      .vf-dp1-spd-wrap {
-        min-width: 22px;
-      }
-      .vf-slr-aperture,
-      .vf-slr-shutter {
-        font-size: 10px;
-      }
-      .vf-dp1-meter-svg {
-        width: 48px;
-        height: 16px;
-      }
-      .cam-barrel-pill {
-        padding: 4px 10px;
-        margin-bottom: 3px;
-        font-size: 9.5px;
+      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-barrel-pill {
+        grid-column: 2;
+        grid-row: 1;
+        height: 28px;
+        padding: 0 8px;
+        margin-bottom: 0;
+        font-size: 8.5px;
         border-radius: 8px;
       }
-      #camLensBarrel.is-expanded {
-        margin-bottom: 3px;
+      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-barrel-pill-left {
+        gap: 4px;
+        min-width: 0;
+        overflow: hidden;
       }
-      #camLensBarrel.is-expanded .lens-barrel-ring {
+      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-barrel-pill-val {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel.is-expanded {
+        grid-column: 2;
+        grid-row: 2;
+        height: clamp(138px, 40dvh, 172px);
+        min-height: 0;
+        overflow: hidden;
+        margin-bottom: 0;
+        flex-direction: row;
+        align-items: stretch;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-divider {
+        width: 1px;
+        height: auto;
+        background: linear-gradient(180deg, #11151d, #3c4353 50%, #11151d);
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .pns-mode-row {
+        flex-direction: column;
+        height: auto;
+        width: 68px;
+        flex-shrink: 0;
+        align-items: stretch;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .pns-mode-controls {
+        flex-direction: column;
+        justify-content: center;
+        padding: 4px;
+        gap: 4px;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .pns-mode-pills {
+        flex-direction: column;
+        width: 100%;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .pns-mode-btn {
+        width: 100%;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-ring,
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-ring[data-ring="focal"] {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 0;
+        height: auto;
+        align-self: stretch;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-tag {
+        width: 100%;
+        height: 20px;
+        border-right: none;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        font-size: 6.5px;
+        letter-spacing: 0.2px;
+        padding: 0 2px;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-viewport {
+        flex: 1 1 0;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        cursor: ns-resize;
+        background: linear-gradient(90deg, #141820 0%, #0d1016 55%, #161a23 100%);
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-track {
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: auto;
+        width: auto;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-knurl-band {
+        top: -240px;
+        bottom: -240px;
+        left: auto;
+        right: auto;
+        width: 3.5px;
+        height: auto;
+        background: repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0 1px, rgba(0,0,0,0.75) 1px 4px);
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-knurl-band.top {
+        left: 0;
+        border-bottom: none;
+        border-right: 1px solid rgba(255,255,255,0.06);
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-knurl-band.bot {
+        right: 0;
+        border-top: none;
+        border-left: 1px solid rgba(0,0,0,0.65);
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-lock-curtain {
+        left: 3.5px;
+        right: 3.5px;
+        top: -240px;
+        bottom: auto;
+        width: auto;
+        border-right: none;
+        border-bottom: 1.5px solid rgba(239, 68, 68, 0.72);
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-dof-bracket {
+        left: 4px;
+        top: 50%;
+        width: 4.5px;
+        height: 24px;
+        max-width: none;
+        max-height: calc(100% - 8px);
+        transform: translateY(-50%);
+        border-left: 1px solid var(--cyan-border);
+        border-right: none;
+        border-top: 1.5px solid var(--cyan);
+        border-bottom: 1.5px solid var(--cyan);
+        background: linear-gradient(90deg, rgba(34, 211, 238, 0.22), transparent);
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-dof-bracket.is-af {
+        border-color: rgba(74, 222, 128, 0.85);
+        border-left-color: rgba(74, 222, 128, 0.45);
+        background: linear-gradient(90deg, rgba(74, 222, 128, 0.2), transparent);
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-tick {
+        left: auto;
+        right: 4px;
+        bottom: auto;
+        width: 4px;
+        height: 1px;
+        transform: translateY(-0.5px);
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-tick.half {
+        width: 5.5px;
+        height: 1px;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-tick.major {
+        width: 7px;
+        height: 1px;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-mark {
+        left: 45%;
+        transform: translate(-50%, -50%);
+        font-size: 8.5px;
+        padding: 1px 0;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-mark.minor {
+        font-size: 7px;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-shade {
+        background: linear-gradient(
+          180deg,
+          rgba(6, 8, 12, 0.92) 0%,
+          rgba(6, 8, 12, 0.36) 14%,
+          transparent 30%,
+          transparent 70%,
+          rgba(6, 8, 12, 0.36) 86%,
+          rgba(6, 8, 12, 0.92) 100%
+        );
+        box-shadow: inset 2px 0 4px rgba(0,0,0,0.65), inset -2px 0 4px rgba(0,0,0,0.65);
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-index {
+        top: 50%;
+        bottom: auto;
+        left: 0;
+        right: 0;
+        width: auto;
+        height: 1.5px;
+        transform: translateY(-50%);
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-index::before {
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+        border-top: 3.5px solid transparent;
+        border-bottom: 3.5px solid transparent;
+        border-left: 3.5px solid var(--cyan);
+        border-right: none;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-ring[data-ring="focus"].is-af .lens-ring-index::before {
+        border-top-color: transparent;
+        border-left-color: #4ade80;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-index::after {
+        top: 50%;
+        bottom: auto;
+        left: auto;
+        right: 0;
+        transform: translateY(-50%);
+        border-top: 3.5px solid transparent;
+        border-bottom: 3.5px solid transparent;
+        border-right: 3.5px solid var(--cyan);
+        border-left: none;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-ring[data-ring="focus"].is-af .lens-ring-index::after {
+        border-bottom-color: transparent;
+        border-right-color: #4ade80;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-ring-val {
+        width: 100%;
+        height: 20px;
+        border-left: none;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        font-size: 7.5px;
+        letter-spacing: -0.35px;
+        padding: 0 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .app-shell[data-active-tab="camera"] #camLensBarrel .lens-barrel-ring[data-ring="shutter"] .lens-ring-val {
+        font-size: 7px;
+        letter-spacing: -0.45px;
+      }
+      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio {
+        grid-column: 2;
+        grid-row: 3;
+        margin-bottom: 0;
+        align-self: stretch;
+        height: 100%;
+        min-height: 0;
+        display: flex !important;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card {
+        flex: 1 1 0;
+        min-height: 0;
+        width: 100%;
+        padding: 4px 5px;
+        gap: 2px;
+        border-radius: 9px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-tag {
+        font-size: 6.5px;
+        letter-spacing: 0.5px;
+      }
+      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-nav-row {
+        gap: 1px;
+        margin-top: 0;
+      }
+      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-art {
+        display: flex;
         height: 22px;
       }
-      #camLensBarrel.is-expanded .lens-barrel-ring[data-ring="focal"] {
-        height: 19px;
+      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-art svg,
+      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-art img {
+        height: 20px;
+        max-width: 100%;
       }
-      #camComboTrio {
+      .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-val {
+        font-size: 9px;
+        letter-spacing: -0.2px;
+      }
+      .app-shell[data-active-tab="camera"] .bottom-nav {
+        display: grid !important;
+        order: 2;
+        width: 70px;
+        height: 100%;
+        flex-shrink: 0;
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr auto 1fr;
+        justify-items: center;
+        align-items: center;
         gap: 6px;
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+        border-top: none;
+        border-left: 1px solid #1b1f27;
       }
-      #camComboTrio .combo-card {
-        min-height: 38px;
-        padding: 3px 6px;
-        gap: 1px;
+      .app-shell[data-active-tab="camera"] .bnav-group-cam {
+        grid-row: 1;
+        align-self: start;
+        width: 100%;
+        height: 40px;
       }
-      #camComboTrio .combo-card-nav-row .combo-card-art {
-        height: 18px;
+      .app-shell[data-active-tab="camera"] .bnav-shutter {
+        grid-row: 2;
+        align-self: center;
+        margin: 0;
+        width: 58px;
+        height: 58px;
       }
-      #camComboTrio .combo-card-nav-row .combo-card-art svg,
-      #camComboTrio .combo-card-nav-row .combo-card-art img {
-        height: 17px;
+      .app-shell[data-active-tab="camera"] .bnav-group-lab {
+        grid-row: 3;
+        align-self: end;
+        width: 100%;
+        height: auto;
+        flex-direction: column;
+        margin-bottom: 2px;
       }
-      #camComboTrio .combo-card-val {
-        font-size: 9.5px;
+      .app-shell[data-active-tab="camera"] .bnav-roll-btn {
+        width: 100%;
+        height: 30px;
+        border-right: none;
+        border-bottom: 1px solid #212734;
+        border-radius: 9px 9px 0 0;
+        gap: 5px;
       }
-      .bottom-nav {
-        height: calc(52px + env(safe-area-inset-bottom));
-        padding: 2px 12px calc(2px + env(safe-area-inset-bottom));
-        grid-template-columns: minmax(0, 124px) auto minmax(0, 124px);
+      .app-shell[data-active-tab="camera"] .bnav-roll-lbl {
+        display: inline;
       }
-      .bnav-group {
-        height: 34px;
+      .app-shell[data-active-tab="camera"] .bnav-roll-btn .roll-count-badge {
+        position: static;
       }
-      .bnav-shutter {
-        width: 44px;
-        height: 44px;
-        margin-top: -2px;
+      .app-shell[data-active-tab="camera"] .bnav-btn[data-tab="darkroom"] {
+        height: 31px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .cam-wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 28px minmax(0, 1fr);
+        align-items: stretch;
+        justify-content: stretch;
+        height: 100%;
+        max-height: 100%;
+        overflow: hidden;
+        padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+        gap: 4px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .cam-vf-box {
+        grid-column: 1;
+        grid-row: 2;
+        margin: 0;
+        align-self: stretch;
+        height: auto;
+        min-height: 0;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #camLensBarrel {
+        display: none !important;
       }
       .app-shell[data-active-tab="camera"].picker-open .combo-dock-panel.open {
-        width: calc(100% - 16px);
-        margin: 0 8px 3px;
-        max-height: clamp(128px, 38dvh, 164px) !important;
-        grid-template-columns: minmax(0, 1fr) 30px;
-        grid-template-rows: 30px minmax(0, 1fr);
-        gap: 4px 5px;
-        padding: 5px 8px;
+        order: 1;
+        width: clamp(190px, 28vw, 238px);
+        flex: 0 0 clamp(190px, 28vw, 238px);
+        margin: 4px 6px calc(4px + env(safe-area-inset-bottom)) 0;
+        height: auto !important;
+        max-height: 100% !important;
+        align-self: stretch;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 28px;
+        grid-template-rows: 32px minmax(0, 1fr);
+        gap: 6px 4px;
+        border: 1px solid #2b303c;
+        border-radius: 10px;
+        padding: 6px;
+        box-shadow: none;
       }
       .app-shell[data-active-tab="camera"].picker-open #pickerLensBarrel {
         display: none !important;
@@ -6062,10 +6400,10 @@
       .app-shell[data-active-tab="camera"].picker-open .picker-topbar,
       .app-shell[data-active-tab="camera"].picker-open .clapper-box,
       .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet {
-        height: 30px;
+        height: 32px;
       }
       .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet {
-        width: 30px;
+        width: 28px;
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-section.active {
         grid-row: 2;
@@ -6073,58 +6411,111 @@
       .app-shell[data-active-tab="camera"].picker-open .filter-pills-wrap {
         margin-bottom: 4px;
       }
+      .app-shell[data-active-tab="camera"].picker-open .filter-pills-wrap .filter-chip {
+        padding: 2px 6px;
+        font-size: 8.5px;
+      }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3,
       .app-shell[data-active-tab="camera"].picker-open #pickerBodyTrack.picker-grid-3,
       .app-shell[data-active-tab="camera"].picker-open #pickerLensTrack.picker-grid-3 {
-        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 5px !important;
       }
       .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack.picker-grid-3 {
-        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 5px !important;
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile,
       .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-tile {
-        height: 44px;
-        padding: 3px;
+        height: 50px;
+        padding: 4px;
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art {
-        height: 30px;
+        height: 34px;
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art svg,
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art img {
-        height: 28px;
+        height: 32px;
       }
 
-      /* Mobile Landscape Darkroom: keep same top/bottom button positions, compact photo height */
-      .topbar {
+      /* Mobile Landscape Darkroom Studio: stage on left, lab panel + bottom-nav on right */
+      .app-shell[data-active-tab="darkroom"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 70px;
+        grid-template-rows: 34px minmax(0, 1fr);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+      }
+      .app-shell[data-active-tab="darkroom"] .topbar {
+        grid-column: 1;
+        grid-row: 1;
         height: 34px;
-        padding: 0 12px;
+        padding: 0 10px;
       }
-      #view-darkroom .stage-photo-slot {
-        padding: 4px 10px 2px;
+      .app-shell[data-active-tab="darkroom"] #view-darkroom.active {
+        grid-column: 1;
+        grid-row: 2;
+        display: flex;
+        flex-direction: row;
+        min-height: 0;
+        overflow: hidden;
       }
-      #view-darkroom .canvas-stack,
-      #view-darkroom #previewCanvas,
-      #view-darkroom #originalOverlayCanvas {
-        max-height: clamp(104px, 31dvh, 170px);
+      .app-shell[data-active-tab="darkroom"] #view-darkroom .stage-area {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        justify-content: space-between;
       }
-      #view-darkroom .lab-panel-tabs {
+      .app-shell[data-active-tab="darkroom"] #view-darkroom .stage-photo-slot {
+        flex: 1 1 auto;
+        align-items: center;
+        padding: 6px 10px;
+      }
+      .app-shell[data-active-tab="darkroom"] #view-darkroom .canvas-stack,
+      .app-shell[data-active-tab="darkroom"] #view-darkroom #previewCanvas,
+      .app-shell[data-active-tab="darkroom"] #view-darkroom #originalOverlayCanvas {
+        max-height: 100%;
+      }
+      .app-shell[data-active-tab="darkroom"] #view-darkroom .lab-panel-dock {
+        width: clamp(248px, 34vw, 310px);
+        flex: 0 0 clamp(248px, 34vw, 310px);
+        border-left: 1px solid #1e222b;
+      }
+      .app-shell[data-active-tab="darkroom"] #view-darkroom .lab-panel-tabs {
         height: 30px;
       }
-      #view-darkroom .lab-panel-body {
-        padding: 6px 10px 8px;
+      .app-shell[data-active-tab="darkroom"] #view-darkroom .lab-panel-body {
+        padding: 6px 8px 8px;
       }
       .app-shell[data-active-tab="darkroom"] .bottom-nav {
-        height: calc(42px + env(safe-area-inset-bottom));
+        grid-column: 2;
+        grid-row: 1 / -1;
+        width: 70px;
+        height: 100%;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        align-content: center;
+        gap: 10px;
+        padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
+        border-top: none;
+        border-left: 1px solid #1b1f27;
       }
       .app-shell[data-active-tab="darkroom"] .bnav-btn[data-tab="darkroom"],
       .app-shell[data-active-tab="darkroom"] .bnav-roll-btn,
       .app-shell[data-active-tab="darkroom"] .bnav-group-cam {
-        height: 32px;
+        width: 100%;
+        height: 46px;
+        padding: 0 4px;
+        gap: 3px;
+      }
+      .app-shell[data-active-tab="darkroom"] .bnav-roll-btn {
+        flex-direction: column;
+        justify-content: center;
+        line-height: 1.05;
+        font-size: 9.5px;
       }
       .sheet-card {
-        max-height: 88dvh;
+        max-height: 90dvh;
         max-width: min(92vw, 680px);
         margin: 0 auto;
         padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
@@ -6389,28 +6780,28 @@
           <button class="btn-icon-top" id="btnLabMenu" type="button" title="More Lab options" aria-label="More options" aria-expanded="false" aria-haspopup="menu">⋯</button>
           <div class="topbar-menu-popover" id="labMenuPopover" role="menu">
             <button class="topbar-menu-item" id="btnLabShare" type="button" role="menuitem">
-              <span>🔗</span><span>Copy Recipe Link</span>
+              <span>🔗</span><span id="menuShareLabel">Copy Recipe Link</span>
             </button>
             <button class="topbar-menu-item" id="btnLabMenuSaved" type="button" role="menuitem">
-              <span>★</span><span>Saved Combos</span><span class="menu-badge" id="menuSavedCount"></span>
+              <span>★</span><span id="menuSavedLabel">Saved Combos</span><span class="menu-badge" id="menuSavedCount"></span>
             </button>
             <button class="topbar-menu-item" id="btnLabDoubleExp" type="button" role="menuitem">
               <svg class="mx-layers-ico" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2" width="9.5" height="9" rx="1.5"/><rect x="2" y="5" width="9.5" height="9" rx="1.5" fill="currentColor" fill-opacity="0.16"/></svg><span id="menuDoubleExpLabel">Double Exposure</span>
             </button>
             <button class="topbar-menu-item" id="btnMenuResetTweaks" type="button" role="menuitem">
-              <span>↺</span><span>Reset Lab Tweaks</span>
+              <span>↺</span><span id="menuResetTweaksLabel">Reset Lab Tweaks</span>
             </button>
             <button class="topbar-menu-item" id="btnMenuSettings" type="button" role="menuitem">
-              <span>⚙</span><span>Settings &amp; Pro</span>
+              <span>⚙</span><span id="menuSettingsLabel">Settings &amp; Pro</span>
             </button>
             <button class="topbar-menu-item" id="btnMenuInstallPwa" type="button" role="menuitem">
-              <span>📲</span><span>Install App (PWA)</span>
+              <span>📲</span><span id="menuInstallPwaLabel">Install App (PWA)</span>
             </button>
             <button class="topbar-menu-item" id="btnMenuProLicense" type="button" role="menuitem">
               <span>✦</span><span>T-Lab Pro</span><span class="menu-badge" id="menuProBadge">FREE</span>
             </button>
             <a class="topbar-menu-item" id="btnMenuAboutPage" href="./about.html" role="menuitem" style="text-decoration:none;">
-              <span>ℹ</span><span>About &amp; Guide</span>
+              <span>ℹ</span><span id="menuAboutLabel">About &amp; Guide</span>
             </a>
           </div>
         </div>
@@ -7386,20 +7777,20 @@
     <div class="sheet-backdrop" id="pwaInstallSheetBackdrop">
       <div class="sheet-card">
         <div class="sheet-head">
-          <span>📲 Cài T-Lab Film (PWA)</span>
+          <span id="pwaSheetTitle">📲 Cài T-Lab Film (PWA)</span>
           <button class="btn-pill btn-ghost" id="btnClosePwaSheet" type="button" style="height:26px;">✕</button>
         </div>
-        <div style="font-size:11.5px;color:#cbd5e1;line-height:1.45;">
+        <div id="pwaSheetIntro" style="font-size:11.5px;color:#cbd5e1;line-height:1.45;">
           Cài trực tiếp từ trình duyệt, không cần App Store — chạy toàn màn hình, mở camera nhanh và xử lý ảnh hoàn toàn offline.
         </div>
         <div class="pwa-step-list">
           <div class="pwa-step-card">
             <span class="pwa-step-num">1</span>
-            <div><strong>iPhone / iPad (Safari):</strong> Bấm nút <strong>Share</strong> (ô vuông có mũi tên lên ⎋) ở thanh dưới cùng → cuộn xuống chọn <strong>Add to Home Screen (Thêm vào MH chính)</strong> → bấm <strong>Add</strong>.</div>
+            <div id="pwaStep1Text"><strong>iPhone / iPad (Safari):</strong> Bấm nút <strong>Share</strong> (ô vuông có mũi tên lên ⎋) ở thanh dưới cùng → cuộn xuống chọn <strong>Add to Home Screen (Thêm vào MH chính)</strong> → bấm <strong>Add</strong>.</div>
           </div>
           <div class="pwa-step-card">
             <span class="pwa-step-num">2</span>
-            <div><strong>Android (Chrome):</strong> Bấm biểu tượng menu <strong>⋮</strong> góc trên phải → chọn <strong>Install app (Cài đặt ứng dụng)</strong> hoặc <strong>Add to Home screen</strong>.</div>
+            <div id="pwaStep2Text"><strong>Android (Chrome):</strong> Bấm biểu tượng menu <strong>⋮</strong> góc trên phải → chọn <strong>Install app (Cài đặt ứng dụng)</strong> hoặc <strong>Add to Home screen</strong>.</div>
           </div>
         </div>
         <div style="display:flex;gap:8px;">
@@ -13435,7 +13826,7 @@
   function selectViewfinderMode(modeId) {
     if (isBodyProLocked(modeId)) {
       openProLicenseSheet();
-      showToast('✦ Dòng máy này thuộc gói T-Lab Pro');
+      showToast(getAppLang() === 'en' ? '✦ This camera body is part of T-Lab Pro' : '✦ Dòng máy này thuộc gói T-Lab Pro');
       return;
     }
     const mode = VIEWFINDER_MODES.find(m => m.id === modeId) || VIEWFINDER_MODES[0];
@@ -14894,7 +15285,12 @@
     const btnTuneMx = document.getElementById('btnTuneDoubleExp');
     if (btnTuneMx) btnTuneMx.classList.toggle('active', hasLayer2);
     const menuMxLbl = document.getElementById('menuDoubleExpLabel');
-    if (menuMxLbl) menuMxLbl.textContent = hasLayer2 ? 'Double Exposure (ON)' : 'Double Exposure';
+    if (menuMxLbl) {
+      const isEn = typeof getAppLang === 'function' && getAppLang() === 'en';
+      menuMxLbl.textContent = isEn
+        ? (hasLayer2 ? 'Double Exposure (ON)' : 'Double Exposure')
+        : (hasLayer2 ? 'Chồng ảnh (BẬT)' : 'Chồng ảnh (2 lớp)');
+    }
     const pickBtn = document.getElementById('btnMxLabPick');
     const sTitle = SAMPLES.find(s => s.id === state.labDoubleExpSampleId)?.title;
     const lbl = state.labDoubleExpLabel || sTitle || 'Photo 2';
@@ -15680,12 +16076,12 @@
     if (bw > 20 && bh > 20) {
       const topHud = box.querySelector('.vf-top-hud');
       const botHud = box.querySelector('.vf-bottom-hud');
-      const topReserve = topHud ? (topHud.offsetHeight + (isMobileLandscape ? 4 : 12)) : 8;
-      const rawBotReserve = botHud ? (botHud.offsetHeight + (isMobileLandscape ? 4 : 10)) : (isMobileLandscape ? 26 : 82);
-      const botReserve = isMobileLandscape ? Math.max(rawBotReserve, 24) : Math.max(rawBotReserve, 34);
+      const topReserve = topHud ? (topHud.offsetHeight + (isMobileLandscape ? 7 : 12)) : 8;
+      const rawBotReserve = botHud ? (botHud.offsetHeight + (isMobileLandscape ? 6 : 10)) : (isMobileLandscape ? 34 : 82);
+      const botReserve = isMobileLandscape ? Math.max(rawBotReserve, 32) : Math.max(rawBotReserve, 34);
       const availH = Math.max(72, bh - topReserve - botReserve);
       const bezelW = 0;
-      const bezelH = isSlrF2 ? (isMobileLandscape ? 22 : 28) : (isPns35Ti ? (isMobileLandscape ? 24 : 32) : 0);
+      const bezelH = isSlrF2 ? 28 : (isPns35Ti ? 32 : 0);
       const steadyMaxW = bw;
       let w = steadyMaxW;
       let photoW = Math.max(80, w - bezelW);
@@ -20895,7 +21291,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261203-0930';
+  const APP_BUILD = '20261203-0950';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -20997,7 +21393,7 @@
     deferredInstallPrompt = null;
     pwaBanner?.classList.remove('visible');
     closePwaInstallSheet();
-    showToast('📲 Đã cài T-Lab Film lên màn hình chính');
+    showToast(getAppLang() === 'en' ? '📲 Installed T-Lab Film to Home Screen' : '📲 Đã cài T-Lab Film lên màn hình chính');
   });
 
   async function triggerPwaInstallOrGuide() {
@@ -21409,7 +21805,7 @@
       langTitle: 'Ngôn ngữ / Language',
       commercialTitle: 'Gói Pro & Thanh toán',
       proLabel: '✦ Trạng thái gói & Nhập mã Pro',
-      vietQrLabel: '🛒 Mua gói Pro trọn đời (VietQR)',
+      vietQrLabel: '🛒 Mua gói Pro trọn đời (VietQR / SWIFT)',
       infoTitle: 'Ứng dụng & Chính sách',
       pwaLabel: '📲 Cài App lên màn hình chính (PWA 0đ)',
       aboutLabel: 'ℹ Giới thiệu T-Lab Film & Hướng dẫn',
@@ -21419,14 +21815,29 @@
       bannerSub: 'Dùng toàn màn hình & offline như app thật (0đ)',
       bannerBtn: 'Cài App',
       bnavCam: 'Camera',
-      bnavLab: 'Phòng tối'
+      bnavLab: 'Phòng tối',
+      menuShare: 'Copy link công thức',
+      menuSaved: 'Combo đã lưu',
+      menuResetTweaks: 'Đặt lại chỉnh sửa',
+      menuSettings: 'Cài đặt & Pro',
+      menuInstallPwa: 'Cài App (PWA)',
+      menuAbout: 'Giới thiệu & Hướng dẫn',
+      pwaSheetTitle: '📲 Cài T-Lab Film (PWA)',
+      pwaSheetIntro: 'Cài trực tiếp từ trình duyệt, không cần App Store — chạy toàn màn hình, mở camera nhanh và xử lý ảnh hoàn toàn offline.',
+      pwaStep1Html: '<strong>iPhone / iPad (Safari):</strong> Bấm nút <strong>Share</strong> (ô vuông có mũi tên lên ⎋) ở thanh dưới cùng → cuộn xuống chọn <strong>Add to Home Screen (Thêm vào MH chính)</strong> → bấm <strong>Add</strong>.',
+      pwaStep2Html: '<strong>Android (Chrome):</strong> Bấm biểu tượng menu <strong>⋮</strong> góc trên phải → chọn <strong>Install app (Cài đặt ứng dụng)</strong> hoặc <strong>Add to Home screen</strong>.',
+      pwaNativeBtn: '📲 Cài đặt ngay',
+      pwaDoneBtn: 'Đã hiểu',
+      proActivateBtn: 'Kích hoạt',
+      proResetBtn: 'Hủy kích hoạt',
+      proCloseBtn: 'Đóng'
     },
     en: {
       settingsTitle: '⚙ Settings & T-Lab Pro',
       langTitle: 'Language / Ngôn ngữ',
       commercialTitle: 'Pro Plan & Billing',
       proLabel: '✦ Plan Status & Activate License Key',
-      vietQrLabel: '🛒 Buy Lifetime Pro (VietQR)',
+      vietQrLabel: '🛒 Buy Lifetime Pro (VietQR / SWIFT)',
       infoTitle: 'App & Legal',
       pwaLabel: '📲 Install App to Home Screen (PWA)',
       aboutLabel: 'ℹ About T-Lab Film & User Guide',
@@ -21436,7 +21847,22 @@
       bannerSub: 'Full-screen & offline analog camera experience',
       bannerBtn: 'Install',
       bnavCam: 'Camera',
-      bnavLab: 'Darkroom'
+      bnavLab: 'Darkroom',
+      menuShare: 'Copy Recipe Link',
+      menuSaved: 'Saved Combos',
+      menuResetTweaks: 'Reset Lab Tweaks',
+      menuSettings: 'Settings & Pro',
+      menuInstallPwa: 'Install App (PWA)',
+      menuAbout: 'About & Guide',
+      pwaSheetTitle: '📲 Install T-Lab Film (PWA)',
+      pwaSheetIntro: 'Install straight from your browser — no App Store needed. Full-screen viewfinder, instant camera launch, and 100% offline processing.',
+      pwaStep1Html: '<strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> button (square with up arrow ⎋) at the bottom bar → scroll down and choose <strong>Add to Home Screen</strong> → tap <strong>Add</strong>.',
+      pwaStep2Html: '<strong>Android (Chrome):</strong> Tap the <strong>⋮</strong> menu icon in the top-right corner → choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.',
+      pwaNativeBtn: '📲 Install Now',
+      pwaDoneBtn: 'Got it',
+      proActivateBtn: 'Activate',
+      proResetBtn: 'Deactivate',
+      proCloseBtn: 'Close'
     }
   };
 
@@ -21455,6 +21881,7 @@
     btnLangVi?.classList.toggle('active', code === 'vi');
     btnLangEn?.classList.toggle('active', code === 'en');
     const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
     setText('settingsSheetTitle', t.settingsTitle);
     setText('settingsLangTitle', t.langTitle);
     setText('settingsCommercialTitle', t.commercialTitle);
@@ -21465,6 +21892,22 @@
     setText('settingsAboutLabel', t.aboutLabel);
     setText('settingsPrivacyLabel', t.privacyLabel);
     setText('settingsMetaNote', t.metaNote);
+    setText('menuShareLabel', t.menuShare);
+    setText('menuSavedLabel', t.menuSaved);
+    setText('menuResetTweaksLabel', t.menuResetTweaks);
+    setText('menuSettingsLabel', t.menuSettings);
+    setText('menuInstallPwaLabel', t.menuInstallPwa);
+    setText('menuAboutLabel', t.menuAbout);
+    setText('pwaSheetTitle', t.pwaSheetTitle);
+    setText('pwaSheetIntro', t.pwaSheetIntro);
+    setHtml('pwaStep1Text', t.pwaStep1Html);
+    setHtml('pwaStep2Text', t.pwaStep2Html);
+    setText('btnNativePwaInstall', t.pwaNativeBtn);
+    setText('btnPwaDone', t.pwaDoneBtn);
+    setText('btnActivateProKey', t.proActivateBtn);
+    setText('btnResetProKey', t.proResetBtn);
+    setText('btnProLater', t.proCloseBtn);
+    if (typeof renderDoubleExpLabUI === 'function') renderDoubleExpLabUI();
     const bannerTitleEl = document.querySelector('.pwa-install-banner-title');
     const bannerSubEl = document.querySelector('.pwa-install-banner-sub');
     const bannerBtnEl = document.getElementById('btnBannerInstallPwa');
