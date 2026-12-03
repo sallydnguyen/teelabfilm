@@ -5959,7 +5959,7 @@
       }
       .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-wrap {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) clamp(144px, 20vw, 176px);
+        grid-template-columns: minmax(0, 1fr) clamp(88px, 12vw, 108px);
         grid-template-rows: 28px auto minmax(0, 1fr);
         align-items: stretch;
         justify-content: stretch;
@@ -5968,6 +5968,9 @@
         overflow: hidden;
         gap: 4px 6px;
         padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+      }
+      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-wrap:has(#camLensBarrel.is-expanded) {
+        grid-template-columns: minmax(0, 1fr) clamp(138px, 18vw, 158px);
       }
       .app-shell[data-active-tab="camera"] .cam-top-plate {
         grid-column: 1;
@@ -6037,7 +6040,7 @@
         grid-column: 2;
         grid-row: 1;
         height: 28px;
-        padding: 0 8px;
+        padding: 0 7px;
         margin-bottom: 0;
         font-size: 8.5px;
         border-radius: 8px;
@@ -6046,6 +6049,9 @@
         gap: 4px;
         min-width: 0;
         overflow: hidden;
+      }
+      .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-wrap:not(:has(#camLensBarrel.is-expanded)) .cam-barrel-pill-val {
+        display: none;
       }
       .app-shell[data-active-tab="camera"]:not(.picker-open) .cam-barrel-pill-val {
         overflow: hidden;
@@ -6272,7 +6278,7 @@
         flex: 1 1 0;
         min-height: 0;
         width: 100%;
-        padding: 4px 5px;
+        padding: 3px 4px;
         gap: 2px;
         border-radius: 9px;
         display: flex;
@@ -6298,8 +6304,8 @@
         max-width: 100%;
       }
       .app-shell[data-active-tab="camera"]:not(.picker-open) #camComboTrio .combo-card-val {
-        font-size: 9px;
-        letter-spacing: -0.2px;
+        font-size: 8.5px;
+        letter-spacing: -0.25px;
       }
       .app-shell[data-active-tab="camera"] .bottom-nav {
         display: grid !important;
@@ -6379,19 +6385,19 @@
       }
       .app-shell[data-active-tab="camera"].picker-open .combo-dock-panel.open {
         order: 1;
-        width: clamp(190px, 28vw, 238px);
-        flex: 0 0 clamp(190px, 28vw, 238px);
+        width: clamp(92px, 12.5vw, 114px);
+        flex: 0 0 clamp(92px, 12.5vw, 114px);
         margin: 4px 6px calc(4px + env(safe-area-inset-bottom)) 0;
         height: auto !important;
         max-height: 100% !important;
         align-self: stretch;
         display: grid !important;
-        grid-template-columns: minmax(0, 1fr) 28px;
-        grid-template-rows: 32px minmax(0, 1fr);
-        gap: 6px 4px;
+        grid-template-columns: minmax(0, 1fr) 22px;
+        grid-template-rows: 28px minmax(0, 1fr);
+        gap: 5px 3px;
         border: 1px solid #2b303c;
         border-radius: 10px;
-        padding: 6px;
+        padding: 5px;
         box-shadow: none;
       }
       .app-shell[data-active-tab="camera"].picker-open #pickerLensBarrel {
@@ -6400,10 +6406,16 @@
       .app-shell[data-active-tab="camera"].picker-open .picker-topbar,
       .app-shell[data-active-tab="camera"].picker-open .clapper-box,
       .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet {
-        height: 32px;
+        height: 28px;
       }
       .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet {
-        width: 28px;
+        width: 22px;
+        font-size: 10px !important;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-col-ico,
+      .app-shell[data-active-tab="camera"].picker-open .clapper-col-ico svg {
+        width: 14px;
+        height: 14px;
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-section.active {
         grid-row: 2;
@@ -6417,17 +6429,14 @@
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3,
       .app-shell[data-active-tab="camera"].picker-open #pickerBodyTrack.picker-grid-3,
-      .app-shell[data-active-tab="camera"].picker-open #pickerLensTrack.picker-grid-3 {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 5px !important;
-      }
+      .app-shell[data-active-tab="camera"].picker-open #pickerLensTrack.picker-grid-3,
       .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack.picker-grid-3 {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-columns: minmax(0, 1fr) !important;
         gap: 5px !important;
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile,
       .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-tile {
-        height: 50px;
+        height: 48px;
         padding: 4px;
       }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .combo-card-art {
@@ -21396,7 +21405,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261203-0950';
+  const APP_BUILD = '20261203-1200';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
