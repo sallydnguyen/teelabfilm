@@ -3125,6 +3125,36 @@
       color: #a1aab8;
       letter-spacing: 0.4px;
     }
+    .vf-badge-btn.recording {
+      color: #fff;
+      background: #c62828;
+      border-color: #ff6b6b;
+      animation: vfRecPulse 1.1s ease-in-out infinite;
+    }
+    #btnVfRecSound { padding: 2px 5px; }
+    #btnVfRecSound:disabled { opacity: 0.45; }
+    @keyframes vfRecPulse { 50% { opacity: 0.6; } }
+    .vf-top-right { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+    .vf-rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(10, 12, 16, 0.84);
+      border: 1px solid rgba(255, 107, 107, 0.6);
+      color: #ffb3b3;
+      font: 800 10px var(--mono);
+      letter-spacing: 0.5px;
+    }
+    .vf-rec-badge[hidden] { display: none; }
+    .vf-rec-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff3b3b; animation: vfRecPulse 1.1s ease-in-out infinite; }
+    #clipSection { padding: 4px 12px 8px; }
+    .clip-head { font-size: 12px; font-weight: 800; color: var(--text-primary); margin: 6px 0; }
+    .clip-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 8px; margin-bottom: 8px; }
+    .clip-card video { width: 100%; max-height: 240px; background: #000; border-radius: 8px; display: block; }
+    .clip-meta { font: 700 11px var(--mono); color: var(--text-muted); margin-top: 6px; }
+    .clip-actions { display: flex; gap: 6px; margin-top: 6px; }
     .vf-badge-btn svg {
       width: 10px;
       height: 10px;
@@ -7388,6 +7418,11 @@
                 <span class="cam-film-window-txt" id="camFilmWindowTxt">Pro 400H · 400</span>
               </button>
             </div>
+            <div class="vf-top-right">
+              <div class="vf-rec-badge" id="vfRecBadge" hidden><span class="vf-rec-dot"></span><span id="vfRecTime">0:00</span></div>
+              <button class="vf-badge-btn" id="btnVfRecSound" type="button" title="Record sound with clips" aria-label="Record sound with clips">🔊</button>
+              <button class="vf-badge-btn" id="btnVfRec" type="button" title="Record a film-look video clip (up to 1 minute)" aria-label="Record a film clip">● REC</button>
+            </div>
           </div>
 
           <div class="vf-roll-done-bar" id="vfRollDoneBar">
@@ -7692,6 +7727,7 @@
             <button class="btn-pill btn-ghost" id="btnCloseContactSheet" type="button" style="height:26px;">✕</button>
           </div>
         </div>
+        <div id="clipSection" style="display:none"></div>
         <div class="contact-grid-2" id="contactSheetGrid"></div>
       </div>
     </div>
@@ -15934,11 +15970,12 @@
   function getCameraStageDimensions(body, lens) {
     const ratio = getBodyAspect(body, lens);
     const isLive = !!(state.camStream && camVideo.readyState >= 2);
+    const recBoost = !!(isLive && videoRec && videoRec.active);
     if (ratio >= 1) {
-      const w = isLive ? 400 : 600;
+      const w = recBoost ? VIDEO_REC_LONG_SIDE : (isLive ? 400 : 600);
       return { w, h: Math.max(220, Math.round(w / ratio)), ratio };
     }
-    const h = isLive ? 320 : 480;
+    const h = recBoost ? VIDEO_REC_LONG_SIDE : (isLive ? 320 : 480);
     return { w: Math.max(220, Math.round(h * ratio)), h, ratio };
   }
 
@@ -16649,6 +16686,278 @@
       camStartPromise = null;
     }
   }
+
+  // ===== Film video clips: record the live film-look viewfinder =====
+  var videoRec = null; // `var` on purpose: read by early layout code before this line runs
+  const VIDEO_REC_MAX_MS = 60000;
+  const VIDEO_REC_LONG_SIDE = 960;
+  const REC_AUDIO_KEY = 'tlab_rec_audio_v1';
+  const CLIPS_DB_NAME = 'tees-lab-clips-v1';
+  var clipsDbPromise = null;
+  var clipObjectUrls = [];
+
+  function recAudioEnabled() {
+    try { return localStorage.getItem(REC_AUDIO_KEY) !== '0'; } catch (_) { return true; }
+  }
+  function pickRecMime() {
+    if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+    const list = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    return list.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (_) { return false; } }) || '';
+  }
+  function fmtClipTime(ms) {
+    const sec = Math.max(0, Math.round(ms / 1000));
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  }
+
+  function openClipsDb() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB is unavailable'));
+    if (!clipsDbPromise) clipsDbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(CLIPS_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains('clips')) req.result.createObjectStore('clips', { keyPath: 'id' });
+      };
+      req.onsuccess = () => { req.result.onversionchange = () => req.result.close(); resolve(req.result); };
+      req.onerror = () => { clipsDbPromise = null; reject(req.error || new Error('Could not open clip storage')); };
+      req.onblocked = () => { clipsDbPromise = null; reject(new Error('Clip storage is blocked')); };
+    });
+    return clipsDbPromise;
+  }
+  async function clipsTx(mode, fn) {
+    const db = await openClipsDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('clips', mode);
+      let result;
+      const req = fn(tx.objectStore('clips'));
+      req.onsuccess = () => { result = req.result; };
+      tx.oncomplete = () => resolve(result);
+      tx.onerror = tx.onabort = () => reject(tx.error || new Error('Clip storage error'));
+    });
+  }
+
+  function syncVideoRecUI() {
+    const rec = !!(videoRec && videoRec.active);
+    const btn = document.getElementById('btnVfRec');
+    if (btn) {
+      btn.classList.toggle('recording', rec);
+      btn.textContent = rec ? '■ STOP' : '● REC';
+      btn.setAttribute('aria-pressed', rec ? 'true' : 'false');
+    }
+    const badge = document.getElementById('vfRecBadge');
+    if (badge) badge.hidden = !rec;
+    const snd = document.getElementById('btnVfRecSound');
+    if (snd) { snd.textContent = recAudioEnabled() ? '🔊' : '🔇'; snd.disabled = rec; }
+  }
+
+  function recordVideoFrame(src) {
+    const rec = videoRec;
+    if (!rec || !rec.active || !src || !src.width || !src.height) return;
+    const { ctx, w, h } = rec;
+    const k = Math.min(w / src.width, h / src.height);
+    const dw = Math.round(src.width * k), dh = Math.round(src.height * k);
+    if (dw !== w || dh !== h) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); }
+    ctx.drawImage(src, Math.round((w - dw) / 2), Math.round((h - dh) / 2), dw, dh);
+    rec.frames++;
+  }
+
+  async function startVideoRecording() {
+    if (videoRec) return;
+    if (!state.camStream || camVideo.readyState < 2) { showToast('Camera is not ready yet'); return; }
+    if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
+      showToast('Video recording is not supported in this browser');
+      return;
+    }
+    const gear = getSelectedGear();
+    const ratio = getBodyAspect(gear.body, gear.lens);
+    const even = n => Math.max(2, Math.round(n / 2) * 2);
+    const w = ratio >= 1 ? VIDEO_REC_LONG_SIDE : even(VIDEO_REC_LONG_SIDE * ratio);
+    const h = ratio >= 1 ? even(VIDEO_REC_LONG_SIDE / ratio) : VIDEO_REC_LONG_SIDE;
+    const rec = {
+      active: false, recorder: null, chunks: [], frames: 0, w, h, startedAt: 0, reason: '',
+      canvas: document.createElement('canvas'), ctx: null, canvasStream: null, audioStream: null,
+      tick: 0, timer: 0, mime: pickRecMime(),
+      gear: { film: gear.film?.name || '', body: gear.body?.name || '' }
+    };
+    videoRec = rec; // claim the slot while the mic permission prompt may be open
+    rec.canvas.width = w; rec.canvas.height = h;
+    rec.ctx = rec.canvas.getContext('2d', { alpha: false });
+    rec.ctx.fillStyle = '#000'; rec.ctx.fillRect(0, 0, w, h);
+    try {
+      rec.canvasStream = rec.canvas.captureStream(30);
+      if (recAudioEnabled() && navigator.mediaDevices?.getUserMedia) {
+        try {
+          rec.audioStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+          rec.audioStream.getAudioTracks().forEach(t => rec.canvasStream.addTrack(t));
+        } catch (_) {
+          rec.audioStream = null;
+          showToast('Mic unavailable — recording without sound');
+        }
+      }
+      const opts = { videoBitsPerSecond: 5000000, audioBitsPerSecond: 128000 };
+      if (rec.mime) opts.mimeType = rec.mime;
+      try { rec.recorder = new MediaRecorder(rec.canvasStream, opts); }
+      catch (_) { rec.recorder = new MediaRecorder(rec.canvasStream); }
+      rec.recorder.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+      rec.recorder.onstop = () => finishVideoRecording(rec);
+      rec.recorder.onerror = () => stopVideoRecording('error');
+      rec.startedAt = Date.now();
+      rec.active = true;
+      rec.recorder.start(1000);
+      rec.tick = window.setInterval(() => {
+        const el = document.getElementById('vfRecTime');
+        if (el) el.textContent = fmtClipTime(Date.now() - rec.startedAt);
+      }, 250);
+      rec.timer = window.setTimeout(() => stopVideoRecording('limit'), VIDEO_REC_MAX_MS);
+      const t = document.getElementById('vfRecTime');
+      if (t) t.textContent = '0:00';
+      syncVideoRecUI();
+    } catch (err) {
+      rec.audioStream?.getTracks().forEach(t => t.stop());
+      rec.canvasStream?.getTracks().forEach(t => t.stop());
+      videoRec = null;
+      syncVideoRecUI();
+      showToast('Could not start recording');
+    }
+  }
+
+  function stopVideoRecording(reason) {
+    const rec = videoRec;
+    if (!rec || !rec.active) return;
+    rec.active = false;
+    rec.reason = reason || '';
+    window.clearInterval(rec.tick);
+    window.clearTimeout(rec.timer);
+    syncVideoRecUI();
+    try {
+      if (rec.recorder.state !== 'inactive') rec.recorder.stop();
+      else finishVideoRecording(rec);
+    } catch (_) { finishVideoRecording(rec); }
+  }
+
+  function makeClipPoster(src) {
+    return new Promise(resolve => {
+      try {
+        const pw = 320, ph = Math.max(2, Math.round(src.height * pw / src.width));
+        const c = document.createElement('canvas');
+        c.width = pw; c.height = ph;
+        c.getContext('2d').drawImage(src, 0, 0, pw, ph);
+        c.toBlob(b => resolve(b || null), 'image/jpeg', 0.8);
+      } catch (_) { resolve(null); }
+    });
+  }
+
+  async function finishVideoRecording(rec) {
+    if (rec.finished) return;
+    rec.finished = true;
+    try {
+      rec.audioStream?.getTracks().forEach(t => t.stop());
+      rec.canvasStream?.getTracks().forEach(t => t.stop());
+      const type = String(rec.recorder?.mimeType || rec.mime || 'video/webm').split(';')[0];
+      const blob = new Blob(rec.chunks, { type });
+      if (!blob.size || rec.frames < 2) { showToast('Recording failed — no video was captured'); return; }
+      const posterBlob = await makeClipPoster(rec.canvas);
+      await clipsTx('readwrite', store => store.put({
+        id: `clip-${rec.startedAt}`, createdAt: rec.startedAt, durationMs: Math.max(0, Date.now() - rec.startedAt),
+        mime: blob.type, size: blob.size, filmName: rec.gear.film, bodyName: rec.gear.body, videoBlob: blob, posterBlob
+      }));
+      showToast(rec.reason === 'limit' ? '🎬 1-minute limit reached — clip saved to Roll'
+        : (rec.reason === 'interrupted' ? '🎬 Recording stopped — clip saved to Roll' : '🎬 Clip saved to Roll'));
+      renderClips();
+    } catch (err) {
+      showToast(err?.name === 'QuotaExceededError' ? 'Storage is full — clip not saved' : 'Could not save this clip');
+    } finally {
+      if (videoRec === rec) videoRec = null;
+      syncVideoRecUI();
+    }
+  }
+
+  async function saveClipToDevice(clip) {
+    const ext = /mp4/.test(clip.mime || '') ? 'mp4' : 'webm';
+    const filename = `tees-lab-clip-${new Date(clip.createdAt).toISOString().replace(/[-:T]/g, '').slice(0, 14)}.${ext}`;
+    try {
+      const file = new File([clip.videoBlob], filename, { type: clip.mime || `video/${ext}` });
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        try { await navigator.share({ files: [file] }); return; }
+        catch (shareErr) {
+          if (shareErr?.name === 'AbortError') { showToast('Save cancelled'); return; }
+          if (isAppleTouchDevice()) { showToast('✅ Clip ready — tap Save again to save to Photos'); return; }
+        }
+      }
+      const url = URL.createObjectURL(clip.videoBlob);
+      const link = document.createElement('a');
+      link.href = url; link.download = filename; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Clip downloaded');
+    } catch (_) { showToast('Could not save this clip'); }
+  }
+
+  async function renderClips() {
+    const sec = document.getElementById('clipSection');
+    if (!sec) return;
+    clipObjectUrls.forEach(u => URL.revokeObjectURL(u));
+    clipObjectUrls = [];
+    let clips = [];
+    try { clips = (await clipsTx('readonly', store => store.getAll())).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); } catch (_) {}
+    sec.textContent = '';
+    if (!clips.length) { sec.style.display = 'none'; return; }
+    sec.style.display = '';
+    const head = document.createElement('div');
+    head.className = 'clip-head';
+    head.textContent = `🎬 Clips · ${clips.length}`;
+    sec.append(head);
+    clips.forEach(clip => {
+      const card = document.createElement('div');
+      card.className = 'clip-card';
+      const video = document.createElement('video');
+      const url = URL.createObjectURL(clip.videoBlob);
+      clipObjectUrls.push(url);
+      video.src = url;
+      video.controls = true;
+      video.setAttribute('playsinline', '');
+      video.preload = 'metadata';
+      if (clip.posterBlob) {
+        const pu = URL.createObjectURL(clip.posterBlob);
+        clipObjectUrls.push(pu);
+        video.poster = pu;
+      }
+      const meta = document.createElement('div');
+      meta.className = 'clip-meta';
+      const mb = (clip.size || 0) / 1048576;
+      meta.textContent = `${clip.filmName || 'Film'} · ${fmtClipTime(clip.durationMs || 0)} · ${mb >= 0.1 ? mb.toFixed(1) : '<0.1'} MB`;
+      const actions = document.createElement('div');
+      actions.className = 'clip-actions';
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'btn-pill btn-brass';
+      saveBtn.style.cssText = 'height:26px;font-size:11px;';
+      saveBtn.textContent = '💾 Save';
+      saveBtn.addEventListener('click', () => saveClipToDevice(clip));
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-pill btn-ghost';
+      delBtn.style.cssText = 'height:26px;font-size:11px;';
+      delBtn.textContent = '🗑 Delete';
+      delBtn.addEventListener('click', async () => {
+        try { await clipsTx('readwrite', store => store.delete(clip.id)); showToast('Clip deleted'); } catch (_) { showToast('Could not delete this clip'); }
+        renderClips();
+      });
+      actions.append(saveBtn, delBtn);
+      card.append(video, meta, actions);
+      sec.append(card);
+    });
+  }
+
+  document.getElementById('btnVfRec')?.addEventListener('click', () => {
+    if (videoRec && videoRec.active) stopVideoRecording('user');
+    else startVideoRecording();
+  });
+  document.getElementById('btnVfRecSound')?.addEventListener('click', () => {
+    try { localStorage.setItem(REC_AUDIO_KEY, recAudioEnabled() ? '0' : '1'); } catch (_) {}
+    syncVideoRecUI();
+    showToast(recAudioEnabled() ? '🔊 Clips will record sound' : '🔇 Clips will be silent');
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && videoRec?.active) stopVideoRecording('interrupted'); });
+  window.addEventListener('pagehide', () => { if (videoRec?.active) stopVideoRecording('interrupted'); });
+  syncVideoRecUI();
 
   function createWebGLCameraRenderer() {
     const glCanvas = document.createElement('canvas');
@@ -17473,8 +17782,12 @@
     const loop = (ts) => {
       state.camAnimId = null;
       state.camVfcId = null;
-      if (viewCamEl && !viewCamEl.classList.contains('active')) return;
+      if (viewCamEl && !viewCamEl.classList.contains('active')) {
+        if (videoRec?.active) stopVideoRecording('interrupted');
+        return;
+      }
       if (document.hidden || isCameraObscuredByOverlay()) {
+        if (videoRec?.active) stopVideoRecording('interrupted');
         if (isCameraObscuredByOverlay()) scheduleOverlayCameraSleep();
         return;
       }
@@ -17492,7 +17805,7 @@
         const isCapturing = !!document.getElementById('btnShutter')?.disabled;
         const isPickerOpen = !!appShellEl?.classList.contains('picker-open');
         const slowThrottle = !!state.camNeedsRewind;
-        const interval = isCapturing ? 200 : (slowThrottle ? 650 : (gpuReady ? (isPickerOpen ? 66 : (isMoving ? 30 : 82)) : 180));
+        const interval = videoRec?.active ? 28 : isCapturing ? 200 : (slowThrottle ? 650 : (gpuReady ? (isPickerOpen ? 66 : (isMoving ? 30 : 82)) : 180));
         const elapsed = nowTs - last;
         state.camLoopToken = (state.camLoopToken || 0) + 1;
         window.clearTimeout(state.camLoopTimer);
@@ -17573,7 +17886,7 @@
       const vfZoom = body.id === 'rangefinder' ? 1.0 : (lens.cropZoom || 1.0);
       const vfConfig = {
         phone, body, lens, film, strength: 85, exposureEV: cameraExposureEV(), shutterShakeRisk: shutterInfo.shakeRisk, warmth: 0,
-        grainAmt: (hasLiveVideo && isMoving) ? 0 : Math.round(getEffectiveCameraGrain(film) * 0.72),
+        grainAmt: (hasLiveVideo && isMoving && !videoRec?.active) ? 0 : Math.round(getEffectiveCameraGrain(film) * (videoRec?.active ? 0.5 : 0.72)),
         halationAmt: 0,
         bloomAmt: (lens.softFocus || 0) > 0.1 ? Math.round((lens.bloomBase || 0) * 0.55) : 0,
         ecoPreview: true,
@@ -17585,6 +17898,7 @@
       if (gpuReady) {
         const rendered = gpu.render(src, hasLiveVideo, hasLiveVideo ? -1 : camSceneVersion, targetW, targetH, vfRatio, vfZoom, vfConfig);
         if (rendered) {
+          if (videoRec?.active) recordVideoFrame(rendered);
           if (rendered.style.display !== 'block') rendered.style.display = 'block';
           if (vfCanvas.style.display !== 'none') vfCanvas.style.display = 'none';
           if (!hasLiveVideo) cameraLastStaticKey = stateKey;
@@ -17610,6 +17924,7 @@
       processFilmImage(cpuCtx.getImageData(0, 0, targetW, targetH), targetW, targetH, vfConfig, { output: 'bitmap', coalesceKey: 'camera-preview' }).then(output => {
         if (!output || version !== cameraPreviewFrameVersion) { output?.bitmap?.close(); return; }
         vfCtx.drawImage(output.bitmap || output.canvas, 0, 0);
+        if (videoRec?.active) recordVideoFrame(vfCanvas);
         output.bitmap?.close();
       }).catch(() => {
         if (!hasLiveVideo) cameraLastStaticKey = '';
@@ -17621,6 +17936,7 @@
   }
 
   function stopCameraLoop() {
+    if (videoRec?.active) stopVideoRecording('interrupted');
     state.camLoopToken = (state.camLoopToken || 0) + 1;
     if (state.camLoopTimer) { window.clearTimeout(state.camLoopTimer); state.camLoopTimer = 0; }
     if (state.camVfcId && typeof camVideo.cancelVideoFrameCallback === 'function') {
@@ -17714,6 +18030,7 @@
     }
     if (!document.getElementById('view-camera')?.classList.contains('active') || isCameraObscuredByOverlay()) return;
     camIdleTimer = window.setTimeout(() => {
+      if (videoRec?.active) { resetCameraIdleTimer(); return; } // never put the camera to sleep mid-recording
       if (state.camStream && document.getElementById('view-camera')?.classList.contains('active') && !document.hidden && !isCameraObscuredByOverlay()) {
         camSleptByIdle = true;
         pauseCameraWhenHidden();
@@ -17974,6 +18291,7 @@
   let camPhotoCaps = null;
   async function captureCameraShot() {
     if (shutterBusy) return;
+    if (videoRec?.active) { showToast('Stop recording to take a photo'); return; }
     if (state.camNeedsRewind || state.camNeedsWind) {
       windFilmLever(true);
       return;
@@ -18500,6 +18818,7 @@
 
   const contactRollExpandState = new Map();
   function renderContactSheet() {
+    renderClips();
     cameraThumbUrls.forEach(url => URL.revokeObjectURL(url));
     cameraThumbUrls.clear();
     document.getElementById('contactCount').textContent = state.camRollShots.length;
