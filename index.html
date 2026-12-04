@@ -3134,6 +3134,14 @@
     #btnVfRecSound { padding: 2px 5px; }
     #btnVfRecSound:disabled { opacity: 0.45; }
     @keyframes vfRecPulse { 50% { opacity: 0.6; } }
+    .vf-mode-switch { display: inline-flex; border: 1px solid rgba(255,255,255,0.22); border-radius: 5px; overflow: hidden; background: rgba(10,12,16,0.84); }
+    .vf-mode-switch button { font: inherit; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.5px; padding: 3px 7px; border: 0; background: transparent; color: #a1aab8; cursor: pointer; }
+    .vf-mode-switch button[aria-selected="true"] { background: #f3d28a; color: #1a1405; font-weight: 700; }
+    .vf-mode-switch.locked { display: none; }
+    .vf-flip-btn { cursor: pointer; }
+    .vf-flip-btn:disabled { opacity: 0.45; }
+    #btnShutter.video-mode { box-shadow: inset 0 0 0 4px #c62828; }
+    #btnShutter.video-mode.recording::after { content: ''; position: absolute; inset: 30%; background: #c62828; border-radius: 4px; }
     .vf-top-right { display: flex; align-items: center; gap: 5px; margin-left: auto; }
     .vf-rec-badge {
       display: inline-flex;
@@ -7420,8 +7428,12 @@
             </div>
             <div class="vf-top-right">
               <div class="vf-rec-badge" id="vfRecBadge" hidden><span class="vf-rec-dot"></span><span id="vfRecTime">0:00</span></div>
-              <button class="vf-badge-btn" id="btnVfRecSound" type="button" title="Record sound with clips" aria-label="Record sound with clips">🔊</button>
-              <button class="vf-badge-btn" id="btnVfRec" type="button" title="Record a film-look video clip (up to 1 minute)" aria-label="Record a film clip">● REC</button>
+              <button class="vf-badge-btn" id="btnVfRecSound" type="button" title="Record sound with clips" aria-label="Record sound with clips" hidden>🔊</button>
+              <div class="vf-mode-switch" id="vfModeSwitch" role="tablist" aria-label="Capture mode">
+                <button type="button" role="tab" data-cam-mode="photo" aria-selected="true">PHOTO</button>
+                <button type="button" role="tab" data-cam-mode="video" aria-selected="false">VIDEO</button>
+              </div>
+              <button class="vf-badge-btn vf-flip-btn" id="btnVfFlip" type="button" title="Switch front / rear camera" aria-label="Switch front or rear camera">⟲ <span id="vfFlipLbl">REAR</span></button>
             </div>
           </div>
 
@@ -16512,6 +16524,7 @@
     const facingSub = document.getElementById('bnavCamFacingSub');
     if (facingSub) facingSub.textContent = state.camFacing === 'user' ? 'Front' : 'Rear';
     document.querySelector('.bnav-btn[data-tab="camera"]')?.classList.toggle('is-front', state.camFacing === 'user');
+    try { syncVideoRecUI(); } catch (_) {}
 
     const windBtn = document.getElementById('btnWindFilm');
     const windLbl = document.getElementById('windLeverLabel');
@@ -16688,6 +16701,7 @@
   }
 
   // ===== Film video clips: record the live film-look viewfinder =====
+  var camMode = (function () { try { return localStorage.getItem('tlab_cam_mode') === 'video' ? 'video' : 'photo'; } catch (_) { return 'photo'; } })();
   var videoRec = null; // `var` on purpose: read by early layout code before this line runs
   const VIDEO_REC_MAX_MS = 60000;
   const VIDEO_REC_LONG_SIDE = 960;
@@ -16736,16 +16750,21 @@
 
   function syncVideoRecUI() {
     const rec = !!(videoRec && videoRec.active);
-    const btn = document.getElementById('btnVfRec');
-    if (btn) {
-      btn.classList.toggle('recording', rec);
-      btn.textContent = rec ? '■ STOP' : '● REC';
-      btn.setAttribute('aria-pressed', rec ? 'true' : 'false');
+    const sh = document.getElementById('btnShutter');
+    if (sh) {
+      sh.classList.toggle('video-mode', camMode === 'video');
+      sh.classList.toggle('recording', rec);
+      const lbl = camMode === 'video' ? (rec ? 'Stop recording' : 'Start recording') : 'Take photo';
+      sh.title = lbl; sh.setAttribute('aria-label', lbl);
     }
+    document.querySelectorAll('#vfModeSwitch [data-cam-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.camMode === camMode ? 'true' : 'false'));
+    document.getElementById('vfModeSwitch')?.classList.toggle('locked', rec);
+    const flip = document.getElementById('btnVfFlip');
+    if (flip) { flip.disabled = rec; const l = document.getElementById('vfFlipLbl'); if (l) l.textContent = state.camFacing === 'user' ? 'FRONT' : 'REAR'; }
     const badge = document.getElementById('vfRecBadge');
     if (badge) badge.hidden = !rec;
     const snd = document.getElementById('btnVfRecSound');
-    if (snd) { snd.textContent = recAudioEnabled() ? '🔊' : '🔇'; snd.disabled = rec; }
+    if (snd) { snd.textContent = recAudioEnabled() ? '🔊' : '🔇'; snd.disabled = rec; snd.hidden = camMode !== 'video'; }
   }
 
   function recordVideoFrame(src) {
@@ -16946,10 +16965,19 @@
     });
   }
 
-  document.getElementById('btnVfRec')?.addEventListener('click', () => {
+  function toggleVideoRecording() {
     if (videoRec && videoRec.active) stopVideoRecording('user');
     else startVideoRecording();
-  });
+  }
+  function setCamMode(m) {
+    if (videoRec?.active) return;
+    camMode = m === 'video' ? 'video' : 'photo';
+    try { localStorage.setItem('tlab_cam_mode', camMode); } catch (_) {}
+    syncVideoRecUI();
+    showToast(camMode === 'video' ? '🎬 Video mode — shutter starts/stops recording' : '📷 Photo mode');
+  }
+  document.querySelectorAll('#vfModeSwitch [data-cam-mode]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setCamMode(b.dataset.camMode); }));
+  document.getElementById('btnVfFlip')?.addEventListener('click', e => { e.stopPropagation(); flipCameraFacing(); });
   document.getElementById('btnVfRecSound')?.addEventListener('click', () => {
     try { localStorage.setItem(REC_AUDIO_KEY, recAudioEnabled() ? '0' : '1'); } catch (_) {}
     syncVideoRecUI();
@@ -18291,7 +18319,7 @@
   let camPhotoCaps = null;
   async function captureCameraShot() {
     if (shutterBusy) return;
-    if (videoRec?.active) { showToast('Stop recording to take a photo'); return; }
+    if (camMode === 'video' || videoRec?.active) { toggleVideoRecording(); return; }
     if (state.camNeedsRewind || state.camNeedsWind) {
       windFilmLever(true);
       return;
@@ -21409,6 +21437,7 @@
     }
   });
   function flipCameraFacing() {
+    if (videoRec?.active) { showToast('Stop recording before switching camera'); return; }
     state.camFacing = state.camFacing === 'environment' ? 'user' : 'environment';
     const nextLabel = state.camFacing === 'user' ? '🤳 Front camera' : '📷 Rear camera';
     const hadStream = !!state.camStream;
@@ -21419,6 +21448,7 @@
       startRealCamera(true);
     }
     syncCameraHudUI();
+    syncVideoRecUI();
     if (hadStream || !navigator.mediaDevices?.getUserMedia) {
       showToast(nextLabel);
     } else if (!state.camLiveEnabled) {
@@ -21770,7 +21800,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261204-1426';
+  const APP_BUILD = '20261204-2015';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
