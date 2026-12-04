@@ -4070,9 +4070,7 @@
       line-height: 1.35;
       letter-spacing: 0.2px;
     }
-    .bnav-btn[data-tab="camera"].active .bnav-cam-glyph { display: none; }
-    .bnav-btn[data-tab="camera"].active .bnav-flip-glyph { display: block; }
-    .bnav-btn[data-tab="camera"].active .bnav-facing-tag { display: inline-block; }
+    .bnav-flip-glyph, .bnav-facing-tag { display: none !important; }
     .bnav-btn[data-tab="camera"].is-front .bnav-facing-tag {
       color: var(--cyan-bright);
       border-color: var(--cyan-border);
@@ -7429,11 +7427,7 @@
             <div class="vf-top-right">
               <div class="vf-rec-badge" id="vfRecBadge" hidden><span class="vf-rec-dot"></span><span id="vfRecTime">0:00</span></div>
               <button class="vf-badge-btn" id="btnVfRecSound" type="button" title="Record sound with clips" aria-label="Record sound with clips" hidden>🔊</button>
-              <div class="vf-mode-switch" id="vfModeSwitch" role="tablist" aria-label="Capture mode">
-                <button type="button" role="tab" data-cam-mode="photo" aria-selected="true">PHOTO</button>
-                <button type="button" role="tab" data-cam-mode="video" aria-selected="false">VIDEO</button>
-              </div>
-              <button class="vf-badge-btn vf-flip-btn" id="btnVfFlip" type="button" title="Switch front / rear camera" aria-label="Switch front or rear camera">⟲ <span id="vfFlipLbl">REAR</span></button>
+              <button class="vf-badge-btn vf-flip-btn" id="btnVfFlip" type="button" title="Front / rear camera" aria-label="Switch front or rear camera" style="padding:4px 6px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true" style="display:block"><path d="M18.5 9.5A7 7 0 0 0 6.2 7.2M5.5 4.8v2.8h2.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 14.5a7 7 0 0 0 12.3 2.3M18.5 19.2v-2.8h-2.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
           </div>
 
@@ -7540,9 +7534,9 @@
       </button>
 
       <div class="bnav-group bnav-group-cam active">
-        <button class="bnav-btn active" data-tab="camera" type="button" title="Camera — tap while in Camera to flip front/rear">
+        <button class="bnav-btn active" data-tab="camera" type="button" title="Video mode">
           <span class="bnav-cam-ico-wrap">
-            <span class="ico bnav-cam-glyph">📷</span>
+            <span class="ico bnav-cam-glyph" id="bnavModeIco">🎬</span>
             <svg class="bnav-flip-glyph" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <path d="M18.5 9.5A7 7 0 0 0 6.2 7.2M5.5 4.8v2.8h2.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M5.5 14.5a7 7 0 0 0 12.3 2.3M18.5 19.2v-2.8h-2.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -7550,8 +7544,7 @@
             </svg>
           </span>
           <span class="bnav-cam-lbl">
-            <span>Camera</span>
-            <span class="bnav-facing-tag" id="bnavCamFacingSub">Rear</span>
+            <span id="bnavModeLbl">Video</span>
           </span>
         </button>
       </div>
@@ -16757,10 +16750,18 @@
       const lbl = camMode === 'video' ? (rec ? 'Stop recording' : 'Start recording') : 'Take photo';
       sh.title = lbl; sh.setAttribute('aria-label', lbl);
     }
-    document.querySelectorAll('#vfModeSwitch [data-cam-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.camMode === camMode ? 'true' : 'false'));
-    document.getElementById('vfModeSwitch')?.classList.toggle('locked', rec);
+    const nb = document.querySelector('.bnav-btn[data-tab="camera"]');
+    if (nb) {
+      const onCam = document.querySelector('.app-shell')?.getAttribute('data-active-tab') === 'camera';
+      const toVideo = !onCam || camMode !== 'video';
+      const ico = document.getElementById('bnavModeIco'), lbl = document.getElementById('bnavModeLbl');
+      if (ico) ico.textContent = toVideo ? '🎬' : '📷';
+      if (lbl) lbl.textContent = toVideo ? 'Video' : 'Photo';
+      nb.title = toVideo ? 'Switch to Video mode' : 'Switch to Photo mode';
+      nb.disabled = rec;
+    }
     const flip = document.getElementById('btnVfFlip');
-    if (flip) { flip.disabled = rec; const l = document.getElementById('vfFlipLbl'); if (l) l.textContent = state.camFacing === 'user' ? 'FRONT' : 'REAR'; }
+    if (flip) { flip.disabled = rec; flip.classList.toggle('active', state.camFacing === 'user'); }
     const badge = document.getElementById('vfRecBadge');
     if (badge) badge.hidden = !rec;
     const snd = document.getElementById('btnVfRecSound');
@@ -16976,7 +16977,6 @@
     syncVideoRecUI();
     showToast(camMode === 'video' ? '🎬 Video mode — shutter starts/stops recording' : '📷 Photo mode');
   }
-  document.querySelectorAll('#vfModeSwitch [data-cam-mode]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setCamMode(b.dataset.camMode); }));
   document.getElementById('btnVfFlip')?.addEventListener('click', e => { e.stopPropagation(); flipCameraFacing(); });
   document.getElementById('btnVfRecSound')?.addEventListener('click', () => {
     try { localStorage.setItem(REC_AUDIO_KEY, recAudioEnabled() ? '0' : '1'); } catch (_) {}
@@ -19700,10 +19700,11 @@
     const tabId = b.dataset.tab;
     const curTab = document.querySelector('.app-shell')?.getAttribute('data-active-tab');
     if (tabId === 'camera' && curTab === 'camera') {
-      flipCameraFacing();
+      setCamMode(camMode === 'video' ? 'photo' : 'video');
       return;
     }
     switchMainTab(tabId);
+    if (tabId === 'camera') { try { syncVideoRecUI(); } catch (_) {} }
   }));
 
   // File & Export
@@ -21800,7 +21801,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261204-2015';
+  const APP_BUILD = '20261204-2105';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
