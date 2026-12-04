@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>T-Lab Admin</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #0b0e14; color: #e6e9ef; font: 15px/1.45 -apple-system, system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 16px; color: #8b93a5; font-size: 13px; }
+  section { background: #131824; border: 1px solid #222a3b; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  h2 { font-size: 14px; margin: 0 0 10px; color: #f3d28a; letter-spacing: .04em; text-transform: uppercase; }
+  label { display: block; font-size: 12px; color: #8b93a5; margin: 10px 0 4px; }
+  input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #2a3348; background: #0b0e14; color: inherit; font: inherit; }
+  button { margin-top: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid #3a4666; background: #1b2336; color: inherit; font: inherit; cursor: pointer; }
+  button.primary { background: #f3d28a; color: #1a1405; border-color: #f3d28a; font-weight: 600; }
+  button.danger { border-color: #7a2f35; color: #ff8d95; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .keys { margin-top: 10px; display: grid; gap: 6px; }
+  .key { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; background: #0b0e14; border-radius: 8px; font: 13px ui-monospace, Menlo, monospace; }
+  .key button { margin: 0; padding: 4px 10px; font-size: 12px; }
+  pre { margin: 10px 0 0; padding: 10px; background: #0b0e14; border-radius: 8px; overflow: auto; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+  .msg { margin-top: 8px; font-size: 13px; min-height: 18px; }
+  .msg.err { color: #ff8d95; } .msg.ok { color: #7be0a5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>T-Lab Admin</h1>
+  <p class="sub">Tạo, tra cứu và thu hồi mã kích hoạt. Trang này vô dụng nếu không có ADMIN_TOKEN.</p>
+
+  <section>
+    <h2>Kết nối</h2>
+    <label for="api">Địa chỉ máy chủ (Worker URL)</label>
+    <input id="api" placeholder="https://tlab-license.xxxx.workers.dev" autocomplete="off">
+    <label for="tok">ADMIN_TOKEN (chỉ lưu trong tab này)</label>
+    <input id="tok" type="password" autocomplete="off">
+  </section>
+
+  <section>
+    <h2>Tạo mã</h2>
+    <div class="row">
+      <div>
+        <label for="type">Loại</label>
+        <select id="type">
+          <option value="pro">PRO trọn đời</option>
+          <option value="roll">ROLL (1 film)</option>
+          <option value="feat">FEAT (1 tính năng/máy)</option>
+        </select>
+      </div>
+      <div>
+        <label for="count">Số lượng</label>
+        <input id="count" type="number" min="1" max="100" value="1">
+      </div>
+      <div>
+        <label for="maxd">Số thiết bị</label>
+        <input id="maxd" type="number" min="1" max="10" placeholder="mặc định">
+      </div>
+    </div>
+    <div id="targetWrap" hidden>
+      <label for="target" id="targetLabel">Mã đích</label>
+      <input id="target" list="featList" placeholder="vd: body-instax" autocomplete="off">
+      <datalist id="featList">
+        <option value="slr-zoom"></option>
+        <option value="body-medium-6x6"></option>
+        <option value="body-half-frame"></option>
+        <option value="body-instax"></option>
+      </datalist>
+    </div>
+    <label for="note">Ghi chú (tên khách / mã đơn)</label>
+    <input id="note" maxlength="200" autocomplete="off">
+    <button class="primary" id="issue">Tạo mã</button>
+    <div class="msg" id="issueMsg"></div>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <section>
+    <h2>Tra cứu / thu hồi</h2>
+    <label for="lookupKey">Mã</label>
+    <input id="lookupKey" placeholder="TLAB-PRO-XXXX-XXXX-XXXX" autocomplete="off">
+    <div class="row">
+      <button id="lookup">Tra cứu</button>
+      <button id="resetDev">Reset thiết bị</button>
+      <button id="revoke" class="danger">Thu hồi</button>
+    </div>
+    <div class="msg" id="lookupMsg"></div>
+    <pre id="lookupOut" hidden></pre>
+  </section>
+</main>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  try { $('api').value = localStorage.getItem('tlab_admin_api') || ''; } catch (_) {}
+  try { $('tok').value = sessionStorage.getItem('tlab_admin_tok') || ''; } catch (_) {}
+
+  async function call(path, body) {
+    const base = $('api').value.trim().replace(/\/+$/, '');
+    const token = $('tok').value.trim();
+    if (!base || !token) throw new Error('Nhập địa chỉ máy chủ và ADMIN_TOKEN trước.');
+    try { localStorage.setItem('tlab_admin_api', base); } catch (_) {}
+    try { sessionStorage.setItem('tlab_admin_tok', token); } catch (_) {}
+    const res = await fetch(base + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    return data;
+  }
+  function say(el, text, ok) { el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
+
+  function syncType() {
+    const t = $('type').value;
+    $('targetWrap').hidden = t === 'pro';
+    $('targetLabel').textContent = t === 'roll' ? 'ID film (vd: kodak-portra-400)' : 'ID tính năng';
+    $('target').placeholder = t === 'roll' ? 'vd: kodak-portra-400' : 'vd: body-instax';
+    if (t === 'roll') $('target').removeAttribute('list'); else $('target').setAttribute('list', 'featList');
+  }
+  $('type').addEventListener('change', syncType);
+  syncType();
+
+  $('issue').addEventListener('click', async () => {
+    $('keys').textContent = '';
+    try {
+      const type = $('type').value;
+      const payload = { type, count: Number($('count').value) || 1, note: $('note').value };
+      if (type !== 'pro') payload.target = $('target').value.trim();
+      if ($('maxd').value) payload.maxDevices = Number($('maxd').value);
+      const data = await call('/v1/admin/issue', payload);
+      say($('issueMsg'), 'Đã tạo ' + data.keys.length + ' mã.', true);
+      data.keys.forEach(k => {
+        const row = document.createElement('div');
+        row.className = 'key';
+        const span = document.createElement('span');
+        span.textContent = k;
+        const btn = document.createElement('button');
+        btn.textContent = 'Sao chép';
+        btn.addEventListener('click', () => { navigator.clipboard?.writeText(k); btn.textContent = 'Đã chép'; });
+        row.append(span, btn);
+        $('keys').append(row);
+      });
+    } catch (e) { say($('issueMsg'), 'Lỗi: ' + e.message, false); }
+  });
+
+  async function keyAction(path, extra, okText) {
+    const key = $('lookupKey').value.trim().toUpperCase();
+    try {
+      const data = await call(path, Object.assign({ key }, extra || {}));
+      say($('lookupMsg'), okText || 'OK', true);
+      if (data.license) { $('lookupOut').hidden = false; $('lookupOut').textContent = JSON.stringify(data.license, null, 2); }
+    } catch (e) { say($('lookupMsg'), 'Lỗi: ' + e.message, false); }
+  }
+  $('lookup').addEventListener('click', () => keyAction('/v1/admin/lookup', null, 'Đã tìm thấy.'));
+  $('resetDev').addEventListener('click', () => keyAction('/v1/admin/reset-devices', null, 'Đã xóa danh sách thiết bị.'));
+  $('revoke').addEventListener('click', () => {
+    if (confirm('Thu hồi mã này? Khách sẽ mất quyền Pro ở lần mở app kế tiếp có mạng.')) keyAction('/v1/admin/revoke', null, 'Đã thu hồi.');
+  });
+})();
+</script>
+</body>
+</html>

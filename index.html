@@ -10515,6 +10515,70 @@
   const UNLOCKED_FILMS_KEY = 'tlab_unlocked_films_v1';
   const UNLOCKED_FEATURES_KEY = 'tlab_unlocked_features_v1';
   const SLR_ZOOM_FEATURE_ID = 'slr-zoom';
+
+  // ---- Server-side license verification (Cloudflare Worker — see /worker/README.md) ----
+  const LICENSE_API_URL = '';              // e.g. 'https://tlab-license.<your-subdomain>.workers.dev'
+  const LICENSE_PUBLIC_JWK = null;         // public JWK printed by `node worker/gen-keys.mjs`
+  const ALLOW_LEGACY_OFFLINE_KEYS = true;  // set to false once customers hold server-issued keys
+  const LICENSE_SERVER_MODE = Boolean(LICENSE_API_URL && LICENSE_PUBLIC_JWK);
+  const LICENSE_STRICT = LICENSE_SERVER_MODE && !ALLOW_LEGACY_OFFLINE_KEYS;
+  const LICENSE_TOKENS_KEY = 'tlab_license_tokens_v1';
+  const DEVICE_ID_KEY = 'tlab_device_id_v1';
+  const SERVER_KEY_RE = /^TLAB-(PRO|ROLL|FEAT)-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+  const licenseVerified = new Map(); // license key -> token payload
+
+  function getDeviceId() {
+    try {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id || !/^[A-Za-z0-9_-]{8,80}$/.test(id)) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)));
+        localStorage.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    } catch (_) {
+      return 'volatile-' + Math.random().toString(36).slice(2, 12);
+    }
+  }
+  function readStoredTokens() {
+    try {
+      const o = JSON.parse(localStorage.getItem(LICENSE_TOKENS_KEY) || '{}');
+      return o && typeof o === 'object' ? o : {};
+    } catch (_) { return {}; }
+  }
+  function writeStoredTokens(o) {
+    try { localStorage.setItem(LICENSE_TOKENS_KEY, JSON.stringify(o)); } catch (_) {}
+  }
+  function b64urlToBytes(str) {
+    const bin = atob(String(str).replace(/-/g, '+').replace(/_/g, '/'));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function decodeTokenPayload(token) {
+    try {
+      const body = String(token).split('.')[0];
+      return JSON.parse(new TextDecoder().decode(b64urlToBytes(body)));
+    } catch (_) { return null; }
+  }
+  // Optimistic priming (no signature check yet) so the first render already knows what is unlocked;
+  // initLicenseServer() re-checks every signature right after start-up and drops anything forged.
+  if (LICENSE_SERVER_MODE) {
+    const stored = readStoredTokens();
+    Object.keys(stored).forEach(k => {
+      const pl = decodeTokenPayload(stored[k]?.token);
+      if (pl && pl.d === getDeviceId()) licenseVerified.set(k, pl);
+    });
+  }
+  function licenseTokenCovers(type, target) {
+    const nowSec = Date.now() / 1000;
+    for (const pl of licenseVerified.values()) {
+      if (!pl || pl.exp < nowSec) continue;
+      if (type === 'pro' && pl.t === 'pro') return true;
+      if (pl.t === type && pl.g === target) return true;
+    }
+    return false;
+  }
+
   const BODY_FEATURE_MAP = {
     'hasselblad-500cm': 'body-medium-6x6',
     'half-frame': 'body-half-frame',
@@ -10580,17 +10644,28 @@
       const raw = localStorage.getItem(PRO_STORAGE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      return parsed && parsed.active ? parsed : null;
+      if (!(parsed && parsed.active)) return null;
+      if (LICENSE_SERVER_MODE && (LICENSE_STRICT || parsed.source === 'server') && !licenseTokenCovers('pro')) return null;
+      return parsed;
     } catch (_) {
       return null;
     }
+  }
+
+  function readRawIdSet(storageKey) {
+    try {
+      const arr = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) { return new Set(); }
   }
 
   function getUnlockedFilmIds() {
     try {
       const raw = localStorage.getItem(UNLOCKED_FILMS_KEY);
       const arr = raw ? JSON.parse(raw) : [];
-      return new Set(Array.isArray(arr) ? arr : []);
+      const set = new Set(Array.isArray(arr) ? arr : []);
+      if (LICENSE_STRICT) [...set].forEach(id => { if (!licenseTokenCovers('roll', id)) set.delete(id); });
+      return set;
     } catch (_) {
       return new Set();
     }
@@ -10598,7 +10673,7 @@
 
   function unlockFilmId(filmId) {
     if (!filmId) return;
-    const set = getUnlockedFilmIds();
+    const set = readRawIdSet(UNLOCKED_FILMS_KEY);
     set.add(filmId);
     try { localStorage.setItem(UNLOCKED_FILMS_KEY, JSON.stringify([...set])); } catch (_) {}
   }
@@ -10607,7 +10682,9 @@
     try {
       const raw = localStorage.getItem(UNLOCKED_FEATURES_KEY);
       const arr = raw ? JSON.parse(raw) : [];
-      return new Set(Array.isArray(arr) ? arr : []);
+      const set = new Set(Array.isArray(arr) ? arr : []);
+      if (LICENSE_STRICT) [...set].forEach(id => { if (!licenseTokenCovers('feat', id)) set.delete(id); });
+      return set;
     } catch (_) {
       return new Set();
     }
@@ -10615,7 +10692,7 @@
 
   function unlockFeatureId(featureId) {
     if (!featureId) return;
-    const set = getUnlockedFeatureIds();
+    const set = readRawIdSet(UNLOCKED_FEATURES_KEY);
     set.add(featureId);
     try { localStorage.setItem(UNLOCKED_FEATURES_KEY, JSON.stringify([...set])); } catch (_) {}
   }
@@ -21510,6 +21587,129 @@
 
   // 2. T-LAB PRO LICENSE KEY SYSTEM (OFFLINE CHECKSUM + OPTIONAL GUMROAD/LEMON SQUEEZY API)
   const GUMROAD_PRODUCT_ID = ''; // Optional: paste Gumroad product_id to verify online keys
+
+  async function licenseApi(path, payload) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const res = await fetch(LICENSE_API_URL.replace(/\/+$/, '') + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctl.signal
+      });
+      let data = {};
+      try { data = await res.json(); } catch (_) {}
+      return { status: res.status, data };
+    } catch (_) {
+      return { status: 0, data: { ok: false, error: 'network' } };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function verifyTokenSignature(token) {
+    try {
+      const parts = String(token || '').split('.');
+      if (parts.length !== 2) return null;
+      const pub = await crypto.subtle.importKey('jwk', LICENSE_PUBLIC_JWK, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, b64urlToBytes(parts[1]), new TextEncoder().encode(parts[0]));
+      return ok ? decodeTokenPayload(token) : null;
+    } catch (_) { return null; }
+  }
+
+  async function storeServerToken(licenseKey, token) {
+    const payload = await verifyTokenSignature(token);
+    if (!payload || payload.d !== getDeviceId()) return null;
+    const tokens = readStoredTokens();
+    tokens[licenseKey] = { token, type: payload.t, target: payload.g };
+    writeStoredTokens(tokens);
+    licenseVerified.set(licenseKey, payload);
+    return payload;
+  }
+
+  async function activateServerKey(rawKey) {
+    const r = await licenseApi('/v1/activate', { key: rawKey, deviceId: getDeviceId() });
+    if (!r.data?.ok) return { ok: false, error: r.data?.error || 'network' };
+    const payload = await storeServerToken(rawKey, r.data.token);
+    if (!payload) return { ok: false, error: 'bad_token' };
+    return { ok: true, type: payload.t, target: payload.g };
+  }
+
+  function licenseErrorMessage(code) {
+    const en = getAppLang() === 'en';
+    const m = {
+      invalid_key: en ? 'Key not found. Please check the key you received.' : 'Không tìm thấy mã này. Kiểm tra lại mã bạn nhận được.',
+      revoked: en ? 'This key has been revoked. Please contact the shop.' : 'Mã này đã bị thu hồi. Vui lòng liên hệ shop.',
+      device_limit: en ? 'This key is already used on the maximum number of devices. Deactivate it on an old device or contact the shop.' : 'Mã đã dùng trên số thiết bị tối đa. Hãy hủy kích hoạt ở máy cũ hoặc liên hệ shop.',
+      rate_limited: en ? 'Too many wrong attempts. Please try again in an hour.' : 'Bạn nhập sai quá nhiều lần. Vui lòng thử lại sau 1 giờ.',
+      network: en ? 'Cannot reach the license server. Check your connection and try again.' : 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'
+    };
+    return m[code] || (en ? 'Could not activate right now. Please try again.' : 'Chưa kích hoạt được lúc này. Vui lòng thử lại.');
+  }
+
+  function removeLocalEntitlement(licenseKey, type, target) {
+    if (type === 'pro') {
+      try {
+        const cur = JSON.parse(localStorage.getItem(PRO_STORAGE_KEY) || 'null');
+        if (cur && cur.key === licenseKey) localStorage.removeItem(PRO_STORAGE_KEY);
+      } catch (_) {}
+    } else if (type === 'roll' || type === 'feat') {
+      const storageKey = type === 'roll' ? UNLOCKED_FILMS_KEY : UNLOCKED_FEATURES_KEY;
+      const set = readRawIdSet(storageKey);
+      set.delete(target);
+      try { localStorage.setItem(storageKey, JSON.stringify([...set])); } catch (_) {}
+    }
+    const tokens = readStoredTokens();
+    delete tokens[licenseKey];
+    writeStoredTokens(tokens);
+    licenseVerified.delete(licenseKey);
+  }
+
+  // Runs once at start-up: drop forged/foreign tokens, then refresh tokens with the server
+  // (also picks up revocations). Network failures never lock anyone out within the token's 30-day life.
+  async function initLicenseServer() {
+    if (!LICENSE_SERVER_MODE) return;
+    let changed = false;
+    const tokens = readStoredTokens();
+    const checked = {};
+    for (const [key, rec] of Object.entries(tokens)) {
+      const payload = await verifyTokenSignature(rec?.token);
+      if (!payload || payload.d !== getDeviceId()) {
+        licenseVerified.delete(key);
+        changed = true;
+        continue;
+      }
+      licenseVerified.set(key, payload);
+      checked[key] = rec;
+    }
+    if (Object.keys(checked).length !== Object.keys(tokens).length) writeStoredTokens(checked);
+
+    if (navigator.onLine !== false) {
+      const nowSec = Math.floor(Date.now() / 1000);
+      for (const [key, rec] of Object.entries(checked)) {
+        const pl = licenseVerified.get(key);
+        if (!pl || (nowSec - pl.iat < 86400 && pl.exp - nowSec > 7 * 86400)) continue;
+        const r = await licenseApi('/v1/verify', { key, deviceId: getDeviceId() });
+        if (r.data?.ok) {
+          await storeServerToken(key, r.data.token);
+        } else if (['revoked', 'invalid_key', 'device_not_registered'].includes(r.data?.error)) {
+          removeLocalEntitlement(key, rec.type, rec.target);
+          changed = true;
+          showToast(getAppLang() === 'en' ? '⚠ A license on this device is no longer valid' : '⚠ Một mã kích hoạt trên thiết bị này không còn hiệu lực');
+        }
+      }
+    }
+    if (changed) {
+      const resetGear = enforceUnlockedGearState();
+      syncProUI();
+      if (resetGear) {
+        syncAllUI();
+        renderPreview();
+        scheduleSaveLocalAppState();
+      }
+    }
+  }
   const proBackdrop = document.getElementById('proLicenseBackdrop');
   const proStatusPill = document.getElementById('proStatusPill');
   const proActiveKeyLabel = document.getElementById('proActiveKeyLabel');
@@ -21578,12 +21778,14 @@
   }
 
   function isValidOfflineProKey(rawKey) {
+    if (LICENSE_SERVER_MODE && !ALLOW_LEGACY_OFFLINE_KEYS) return false;
     const m = String(rawKey || '').trim().toUpperCase().match(/^TLAB-PRO-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
     if (!m) return false;
     return computeProChecksum(m[1]) === m[2];
   }
 
   function isValidOfflineRollKey(rawKey, filmId) {
+    if (LICENSE_SERVER_MODE && !ALLOW_LEGACY_OFFLINE_KEYS) return false;
     if (!filmId) return false;
     const m = String(rawKey || '').trim().toUpperCase().match(/^TLAB-ROLL-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
     if (!m) return false;
@@ -21591,6 +21793,7 @@
   }
 
   function isValidOfflineFeatureKey(rawKey, featureId) {
+    if (LICENSE_SERVER_MODE && !ALLOW_LEGACY_OFFLINE_KEYS) return false;
     if (!featureId) return false;
     const m = String(rawKey || '').trim().toUpperCase().match(/^TLAB-FEAT-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
     if (!m) return false;
@@ -21775,8 +21978,28 @@
       return;
     }
 
-    if (pendingUnlockFilmId && isValidOfflineRollKey(rawKey, pendingUnlockFilmId)) {
-      const targetFilmId = pendingUnlockFilmId;
+    let serverGrant = null;
+    if (LICENSE_SERVER_MODE && SERVER_KEY_RE.test(rawKey)) {
+      if (proKeyMsg) {
+        proKeyMsg.textContent = getAppLang() === 'en' ? 'Checking key…' : 'Đang kiểm tra mã…';
+        proKeyMsg.className = 'pro-key-msg';
+      }
+      const grant = await activateServerKey(rawKey);
+      if (!grant.ok) {
+        if (proKeyMsg) {
+          proKeyMsg.textContent = licenseErrorMessage(grant.error);
+          proKeyMsg.className = 'pro-key-msg is-err';
+        }
+        return;
+      }
+      serverGrant = grant;
+    }
+
+    const rollTargetId = (serverGrant?.type === 'roll' && FILM_STOCKS.some(x => x.id === serverGrant.target))
+      ? serverGrant.target
+      : ((pendingUnlockFilmId && isValidOfflineRollKey(rawKey, pendingUnlockFilmId)) ? pendingUnlockFilmId : null);
+    if (rollTargetId) {
+      const targetFilmId = rollTargetId;
       const filmObj = FILM_STOCKS.find(x => x.id === targetFilmId);
       unlockFilmId(targetFilmId);
       if (proKeyInput) proKeyInput.value = '';
@@ -21796,9 +22019,11 @@
       return;
     }
 
-    const matchedFeatId = (pendingUnlockFeatureId && isValidOfflineFeatureKey(rawKey, pendingUnlockFeatureId))
-      ? pendingUnlockFeatureId
-      : Object.keys(PRO_FEATURES).find(fid => isValidOfflineFeatureKey(rawKey, fid));
+    const matchedFeatId = serverGrant?.type === 'feat'
+      ? (PRO_FEATURES[serverGrant.target] ? serverGrant.target : null)
+      : ((pendingUnlockFeatureId && isValidOfflineFeatureKey(rawKey, pendingUnlockFeatureId))
+        ? pendingUnlockFeatureId
+        : Object.keys(PRO_FEATURES).find(fid => isValidOfflineFeatureKey(rawKey, fid)));
     if (matchedFeatId) {
       const featObj = PRO_FEATURES[matchedFeatId];
       const isEn = getAppLang() === 'en';
@@ -21821,8 +22046,8 @@
       return;
     }
 
-    let verified = isValidOfflineProKey(rawKey);
-    let source = 'offline';
+    let verified = serverGrant?.type === 'pro' || isValidOfflineProKey(rawKey);
+    let source = serverGrant?.type === 'pro' ? 'server' : 'offline';
 
     if (!verified && GUMROAD_PRODUCT_ID) {
       try {
@@ -21892,6 +22117,14 @@
     if (e.key === 'Enter') { e.preventDefault(); verifyAndActivateProKey(); }
   });
   btnResetProKey?.addEventListener('click', () => {
+    const licBefore = getProLicense();
+    if (LICENSE_SERVER_MODE && licBefore?.key && SERVER_KEY_RE.test(licBefore.key)) {
+      licenseApi('/v1/deactivate', { key: licBefore.key, deviceId: getDeviceId() });
+      const tokens = readStoredTokens();
+      delete tokens[licBefore.key];
+      writeStoredTokens(tokens);
+      licenseVerified.delete(licBefore.key);
+    }
     try { localStorage.removeItem(PRO_STORAGE_KEY); } catch (_) {}
     if (proKeyMsg) {
       proKeyMsg.textContent = getAppLang() === 'en' ? 'Deactivated on this device.' : 'Đã hủy kích hoạt trên thiết bị này.';
@@ -22092,6 +22325,7 @@
   });
   applyAppLang(getAppLang());
   syncProUI();
+  initLicenseServer();
 
   window.__TEES_LAB = { FILM_STOCKS, POPULAR_BEST_FILM_IDS, FILM_GUIDE_META, FILM_SAMPLE_PHOTOS, PRO_FEATURES, describeFilmProcess, openFilmInfoForStock, closeFilmInfoSheet, openComboPicker, renderComboPickerSheet, renderContactSheet, openPhotoViewer, closePhotoViewer, isProUnlocked, isFeatureProLocked, isLensProLocked, openPwaInstallSheet, openProLicenseSheet, openSettingsSheet, getAppLang, setAppLang, state };
 })();
