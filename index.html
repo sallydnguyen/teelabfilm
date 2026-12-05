@@ -16798,6 +16798,16 @@
 
   function getRealCameraVideoConstraints(hiRes = false) {
     const land = isCameraViewportLandscape();
+    // iPhone/iPad: switching resolution at shutter time changes the lens crop, so the photo no longer matches the live view.
+    // Keep one steady 4:3 stream (what you see = what you get) and never "boost" for the shot.
+    if (isAppleTouchDevice()) {
+      return {
+        facingMode: state.camFacing,
+        width: { ideal: land ? 1440 : 1080 },
+        height: { ideal: land ? 1080 : 1440 },
+        frameRate: { ideal: 30, max: 30 }
+      };
+    }
     return {
       facingMode: state.camFacing,
       width: { ideal: land ? (hiRes ? 3840 : 640) : (hiRes ? 2160 : 480) },
@@ -22001,7 +22011,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261205-1530';
+  const APP_BUILD = '20261205-1824';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
