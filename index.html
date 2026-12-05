@@ -1892,10 +1892,15 @@
       font-size: 11px;
       transition: transform 0.16s ease;
     }
+    .cam-barrel-pill:not(.is-open) .cam-barrel-pill-caret { transform: rotate(-90deg); }
     .cam-barrel-pill.is-open .cam-barrel-pill-caret {
-      transform: rotate(180deg);
+      transform: none;
       color: var(--cyan);
     }
+    .contact-search-row { display: none; align-items: center; gap: 6px; padding: 0 0 8px; }
+    .contact-search-row.open { display: flex; }
+    .contact-search-row input { flex: 1; min-width: 0; height: 32px; border-radius: 10px; border: 1px solid var(--border, #2a3348); background: rgba(255,255,255,0.05); color: inherit; font: inherit; font-size: 13px; padding: 0 10px; }
+    .contact-search-empty { grid-column: 1 / -1; text-align: center; padding: 28px 12px; color: var(--text-muted); font-size: 12.5px; }
     @media (max-width: 819px) and (orientation: portrait) {
       #camLensBarrel {
         display: none;
@@ -7890,9 +7895,14 @@
           <div style="display:flex;align-items:center;gap:8px;"><span>🎞️ Film Roll</span>
             <button class="btn-pill btn-ghost" id="btnClearRollShots" type="button" style="height:26px;font-size:11px;" title="Reset the latest film roll">🔄 Reset Roll</button></div>
           <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn-pill btn-ghost" id="btnSearchRolls" type="button" style="height:26px;font-size:12px;" title="Search film rolls" aria-label="Search film rolls" aria-expanded="false">🔍</button>
             <button class="btn-pill btn-brass" id="btnSaveAllRollShots" type="button" style="height:26px;font-size:11px;display:none;">💾 Save All</button>
             <button class="btn-pill btn-ghost" id="btnCloseContactSheet" type="button" style="height:26px;">✕</button>
           </div>
+        </div>
+        <div class="contact-search-row" id="contactSearchRow">
+          <input id="contactSearchInput" type="search" inputmode="search" enterkeyhint="search" placeholder="Search roll, film, camera, lens, date…" autocomplete="off" aria-label="Search film rolls">
+          <button class="btn-pill btn-ghost" id="btnClearSearch" type="button" style="height:30px;font-size:12px;" aria-label="Clear search">✕</button>
         </div>
         <div id="clipSection" style="display:none"></div>
         <div class="contact-grid-2" id="contactSheetGrid"></div>
@@ -19042,6 +19052,29 @@
   }
 
   const contactRollExpandState = new Map();
+  var contactSearchQuery = '';
+  (function wireRollSearch() {
+    const row = document.getElementById('contactSearchRow');
+    const input = document.getElementById('contactSearchInput');
+    const btn = document.getElementById('btnSearchRolls');
+    if (!row || !input || !btn) return;
+    let timer = 0;
+    const setOpen = open => {
+      row.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) setTimeout(() => input.focus(), 30);
+      else if (contactSearchQuery) { contactSearchQuery = ''; input.value = ''; renderContactSheet(); }
+    };
+    btn.addEventListener('click', () => setOpen(!row.classList.contains('open')));
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { contactSearchQuery = input.value; renderContactSheet(); }, 120);
+    });
+    document.getElementById('btnClearSearch')?.addEventListener('click', () => {
+      if (input.value) { input.value = ''; contactSearchQuery = ''; renderContactSheet(); input.focus(); }
+      else setOpen(false);
+    });
+  })();
   function renderContactSheet() {
     renderClips();
     cameraThumbUrls.forEach(url => URL.revokeObjectURL(url));
@@ -19072,9 +19105,23 @@
     if (clearBtn) clearBtn.style.display = 'inline-flex';
     grid.innerHTML = '';
 
+    const searchTokens = (contactSearchQuery || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const shotMatches = s => {
+      if (!searchTokens.length) return true;
+      const d = new Date(s.createdAt || 0);
+      const p2 = n => String(n).padStart(2, '0');
+      const roll = Math.max(1, Number(s.rollNumber) || 1);
+      const hay = [
+        `roll #${p2(roll)} roll ${roll} r${roll}`, s.filmName, s.bodyName, s.lensLabel,
+        `#${p2(s.num)} #${s.num}`, s.iso ? `iso ${s.iso}` : '', s.exposureMode,
+        s.createdAt ? `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getDate())}/${p2(d.getMonth() + 1)}` : ''
+      ].filter(Boolean).join(' ').toLowerCase();
+      return searchTokens.every(t => hay.includes(t));
+    };
     const groups = [];
     const groupMap = new Map();
     state.camRollShots.forEach((s, idx) => {
+      if (!shotMatches(s)) return;
       const rollNum = Math.max(1, Number(s.rollNumber) || 1);
       const key = s.rollId || `n-${rollNum}`;
       let grp = groupMap.get(key);
@@ -19086,11 +19133,16 @@
       grp.items.push({ s, idx });
     });
 
+    if (searchTokens.length && !groups.length) {
+      grid.innerHTML = '<div class="contact-search-empty">No rolls or shots match “' + escapeHtml((contactSearchQuery || '').trim()) + '”.</div>';
+      updateSaveAllUI();
+      return;
+    }
     groups.forEach((grp, gIdx) => {
       const groupEl = document.createElement('div');
       groupEl.className = 'roll-sample-group';
       groupEl.style.gridColumn = '1 / -1';
-      const isOpen = contactRollExpandState.has(grp.key) ? contactRollExpandState.get(grp.key) : (gIdx === 0);
+      const isOpen = searchTokens.length ? true : (contactRollExpandState.has(grp.key) ? contactRollExpandState.get(grp.key) : (gIdx === 0));
 
       const headerBtn = document.createElement('button');
       headerBtn.type = 'button';
@@ -22011,7 +22063,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261205-1824';
+  const APP_BUILD = '20261205-1843';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
