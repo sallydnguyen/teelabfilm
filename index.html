@@ -6990,6 +6990,15 @@
     .film-search-row input:focus { border-color: var(--cyan, #22d3ee); }
     .app-shell[data-active-tab="camera"].picker-open .film-search-btn { top: 4px; right: 44px; }
     @media (orientation: landscape) and (max-height: 580px) { .film-search-row { right: 6px; } .film-search-btn { top: 6px; right: 40px; } }
+    /* Portrait picker: square tiles instead of tall cards */
+    @media (orientation: portrait) and (max-width: 819px) {
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 { align-items: center; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile,
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile.active,
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-tile {
+        height: auto !important; aspect-ratio: 1 / 1; align-self: center;
+      }
+    }
 </style>
 </head>
 <body>
@@ -22067,7 +22076,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261205-1859';
+  const APP_BUILD = '20261205-1913';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
