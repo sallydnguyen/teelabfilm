@@ -6817,7 +6817,30 @@
       margin-top: 6px;
       line-height: 1.4;
     }
-  </style>
+  
+    /* Landscape phone: picker panel keeps the same width as the closed icon column so the live view never resizes */
+    @media (orientation: landscape) and (max-height: 580px) {
+      .app-shell[data-active-tab="camera"].picker-open .combo-dock-panel.open {
+        width: clamp(56px, 7.5vw, 68px);
+        flex: 0 0 clamp(56px, 7.5vw, 68px);
+        margin: 4px 6px calc(4px + env(safe-area-inset-bottom)) 0;
+        padding: 3px;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 22px 26px minmax(0, 1fr);
+        gap: 3px;
+        overflow: hidden;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .combo-dock-panel.open .picker-topbar {
+        grid-column: 1; grid-row: 1; height: 22px; width: 100%;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet { width: 100%; height: 22px; }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-box { grid-column: 1; grid-row: 2; height: 26px; width: 100%; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-section.active { grid-column: 1; grid-row: 3; min-width: 0; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile { padding: 2px; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile svg,
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile img { max-width: 100%; }
+    }
+</style>
 </head>
 <body>
   <div class="ios-statusbar-shield" aria-hidden="true"></div>
@@ -11713,12 +11736,17 @@
     if (body?.id === 'pns' && state.pnsPanorama) {
       return 36 / 13;
     }
+    let base;
     if (body?.id === 'instax') {
       const activeFilm = FILM_STOCKS.find(f => f.id === state.filmId);
-      if (activeFilm?.instantAspect) return activeFilm.instantAspect;
-      return 3 / 4;
+      base = activeFilm?.instantAspect || (3 / 4);
+    } else {
+      base = lens?.formatAspect || body?.aspect || (3 / 2);
     }
-    return lens?.formatAspect || body?.aspect || (3 / 2);
+    // Turn the frame with the phone: tall when held upright, wide when held sideways.
+    if (base === 1 || body?.id === 'half-frame') return base;
+    const long = Math.max(base, 1 / base);
+    return isCameraViewportLandscape() ? long : 1 / long;
   }
 
   function isMediumFormatBody(bodyOrId) {
@@ -16268,6 +16296,12 @@
     if (!box || !stage) return;
     const { body, lens } = getSelectedGear();
     if (stage.dataset.vfMode !== body.id) stage.dataset.vfMode = body.id;
+    // Focusing-screen overlays are drawn for a 3:2 frame; keep their circles round when the frame is tall.
+    const ovPar = getBodyAspect(body, lens) < 1 ? 'xMidYMid meet' : 'none';
+    ['vfSlrF3Screen', 'vfPnsFrameSvg'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.getAttribute('preserveAspectRatio') !== ovPar) el.setAttribute('preserveAspectRatio', ovPar);
+    });
 
     const targetRatio = getCameraStageDimensions(body, lens).ratio;
     const bw = box.clientWidth;
@@ -21801,7 +21835,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261205-0757';
+  const APP_BUILD = '20261205-1040';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
