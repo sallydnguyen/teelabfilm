@@ -6990,31 +6990,21 @@
     .film-search-row input:focus { border-color: var(--cyan, #22d3ee); }
     .app-shell[data-active-tab="camera"].picker-open .film-search-btn { top: 4px; right: 44px; }
     @media (orientation: landscape) and (max-height: 580px) { .film-search-row { right: 6px; } .film-search-btn { top: 6px; right: 40px; } }
-    /* Portrait picker: square tiles instead of tall cards */
+    /* Portrait picker: square tiles sized to the strip height, full border always visible */
     @media (orientation: portrait) and (max-width: 819px) {
-      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 { align-items: center; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerBodyTrack.picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerLensTrack.picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack.picker-grid-3 {
+        grid-auto-columns: min-content !important; grid-template-rows: minmax(0, 1fr) !important;
+        align-items: stretch; padding: 2px 2px 5px !important; box-sizing: border-box; gap: 6px !important;
+      }
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile,
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile.active,
       .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-tile {
-        height: auto !important; aspect-ratio: 1 / 1; align-self: center;
+        height: 100% !important; width: auto !important; aspect-ratio: 1 / 1; min-width: 0; min-height: 0;
+        box-sizing: border-box; border-width: 1px; border-radius: 10px; align-self: stretch;
       }
-    }
-    /* Landscape: arrow to fold away camera / lens / film controls for a wider live view */
-    .gear-collapse-btn { display: none; }
-    @media (orientation: landscape) and (max-height: 580px) {
-      .app-shell[data-active-tab="camera"] #view-camera .gear-collapse-btn {
-        display: flex; align-items: center; justify-content: center; position: absolute; z-index: 8;
-        top: 50%; transform: translateY(-50%);
-        right: calc(clamp(56px, 7.5vw, 68px) + 12px + clamp(124px, 17vw, 152px) + 4px);
-        width: 22px; height: 56px; padding: 0; border-radius: 11px; cursor: pointer;
-        background: rgba(8, 10, 14, 0.6); color: var(--cyan, #22d3ee); border: 1px solid rgba(34, 211, 238, 0.45);
-        font-size: 20px; line-height: 1; transition: opacity .25s ease;
-      }
-      .app-shell[data-active-tab="camera"] #view-camera.gear-collapsed .gear-collapse-btn { right: 6px; }
-      .app-shell[data-active-tab="camera"] #view-camera.gear-collapsed .gear-collapse-btn span { transform: rotate(180deg); }
-      .app-shell[data-active-tab="camera"] #view-camera.ctl-idle .gear-collapse-btn { opacity: 0.4; }
-      .app-shell[data-active-tab="camera"] #view-camera.gear-collapsed #camComboTrio,
-      .app-shell[data-active-tab="camera"] #view-camera.gear-collapsed #camLensBarrel { display: none !important; }
     }
 </style>
 </head>
@@ -22116,7 +22106,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261205-1923';
+  const APP_BUILD = '20261205-1932';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
