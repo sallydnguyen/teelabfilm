@@ -3131,8 +3131,6 @@
       border-color: #ff6b6b;
       animation: vfRecPulse 1.1s ease-in-out infinite;
     }
-    #btnVfRecSound { padding: 2px 5px; }
-    #btnVfRecSound:disabled { opacity: 0.45; }
     @keyframes vfRecPulse { 50% { opacity: 0.6; } }
     .vf-mode-switch { display: inline-flex; border: 1px solid rgba(255,255,255,0.22); border-radius: 5px; overflow: hidden; background: rgba(10,12,16,0.84); }
     .vf-mode-switch button { font: inherit; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.5px; padding: 3px 7px; border: 0; background: transparent; color: #a1aab8; cursor: pointer; }
@@ -7591,7 +7589,6 @@
             </div>
             <div class="vf-top-right">
               <div class="vf-rec-badge" id="vfRecBadge" hidden><span class="vf-rec-dot"></span><span id="vfRecTime">0:00</span></div>
-              <button class="vf-badge-btn" id="btnVfRecSound" type="button" title="Record sound with clips" aria-label="Record sound with clips" hidden>🔊</button>
               <button class="vf-badge-btn vf-flip-btn" id="btnVfFlip" type="button" title="Front / rear camera" aria-label="Switch front or rear camera" style="padding:4px 6px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true" style="display:block"><path d="M18.5 9.5A7 7 0 0 0 6.2 7.2M5.5 4.8v2.8h2.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 14.5a7 7 0 0 0 12.3 2.3M18.5 19.2v-2.8h-2.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
           </div>
@@ -16874,14 +16871,11 @@
   var videoRec = null; // `var` on purpose: read by early layout code before this line runs
   const VIDEO_REC_MAX_MS = 60000;
   const VIDEO_REC_LONG_SIDE = 960;
-  const REC_AUDIO_KEY = 'tlab_rec_audio_v1';
   const CLIPS_DB_NAME = 'tees-lab-clips-v1';
   var clipsDbPromise = null;
   var clipObjectUrls = [];
 
-  function recAudioEnabled() {
-    try { return localStorage.getItem(REC_AUDIO_KEY) !== '0'; } catch (_) { return true; }
-  }
+  function recAudioEnabled() { return true; }
   function pickRecMime() {
     if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
     const list = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
@@ -16940,8 +16934,6 @@
     if (flip) { flip.disabled = rec; flip.classList.toggle('active', state.camFacing === 'user'); }
     const badge = document.getElementById('vfRecBadge');
     if (badge) badge.hidden = !rec;
-    const snd = document.getElementById('btnVfRecSound');
-    if (snd) { snd.textContent = recAudioEnabled() ? '🔊' : '🔇'; snd.disabled = rec; snd.hidden = camMode !== 'video'; }
   }
 
   function recordVideoFrame(src) {
@@ -17154,11 +17146,6 @@
     showToast(camMode === 'video' ? '🎬 Video mode — shutter starts/stops recording' : '📷 Photo mode');
   }
   document.getElementById('btnVfFlip')?.addEventListener('click', e => { e.stopPropagation(); flipCameraFacing(); });
-  document.getElementById('btnVfRecSound')?.addEventListener('click', () => {
-    try { localStorage.setItem(REC_AUDIO_KEY, recAudioEnabled() ? '0' : '1'); } catch (_) {}
-    syncVideoRecUI();
-    showToast(recAudioEnabled() ? '🔊 Clips will record sound' : '🔇 Clips will be silent');
-  });
   document.addEventListener('visibilitychange', () => { if (document.hidden && videoRec?.active) stopVideoRecording('interrupted'); });
   window.addEventListener('pagehide', () => { if (videoRec?.active) stopVideoRecording('interrupted'); });
   syncVideoRecUI();
@@ -22014,7 +22001,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261205-1345';
+  const APP_BUILD = '20261205-1530';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
