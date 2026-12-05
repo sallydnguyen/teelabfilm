@@ -6818,27 +6818,61 @@
       line-height: 1.4;
     }
   
-    /* Landscape phone: picker panel keeps the same width as the closed icon column so the live view never resizes */
+    /* Landscape phone: gear picker overlays the dial + icon columns as a one-row strip (4 visible, swipe for more);
+       its flow footprint equals the closed icon column, so the live view never moves. */
     @media (orientation: landscape) and (max-height: 580px) {
       .app-shell[data-active-tab="camera"].picker-open .combo-dock-panel.open {
-        width: clamp(56px, 7.5vw, 68px);
-        flex: 0 0 clamp(56px, 7.5vw, 68px);
-        margin: 4px 6px calc(4px + env(safe-area-inset-bottom)) 0;
-        padding: 3px;
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: 22px 26px minmax(0, 1fr);
-        gap: 3px;
+        --pk-bw: clamp(124px, 17vw, 152px);
+        --pk-tw: clamp(56px, 7.5vw, 68px);
+        position: relative; z-index: 30;
+        width: calc(var(--pk-bw) + 6px + var(--pk-tw));
+        flex: 0 0 calc(var(--pk-bw) + 6px + var(--pk-tw));
+        margin: 4px 6px calc(4px + env(safe-area-inset-bottom)) calc(-1 * (var(--pk-bw) + 6px));
+        padding: 5px;
+        grid-template-columns: minmax(0, 1fr) 26px;
+        grid-template-rows: 28px auto minmax(0, 1fr);
+        gap: 5px 4px;
         overflow: hidden;
+        background: #101217;
       }
-      .app-shell[data-active-tab="camera"].picker-open .combo-dock-panel.open .picker-topbar {
-        grid-column: 1; grid-row: 1; height: 22px; width: 100%;
+      .app-shell[data-active-tab="camera"].picker-open .picker-topbar { grid-column: 2; grid-row: 1; height: 28px; }
+      .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet { width: 26px; height: 28px; }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-box { grid-column: 1; grid-row: 1; height: 28px; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-section.active { grid-column: 1 / -1; grid-row: 2 / 4; display: flex; flex-direction: column; min-height: 0; }
+      .app-shell[data-active-tab="camera"].picker-open .filter-pills-wrap { flex: 0 0 auto; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerBodyTrack.picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerLensTrack.picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack.picker-grid-3 {
+        display: grid !important;
+        grid-template-columns: none !important;
+        grid-auto-flow: column;
+        grid-auto-columns: calc((100% - 15px) / 4);
+        grid-template-rows: auto;
+        align-content: start;
+        gap: 5px !important;
+        flex: 0 0 auto;
+        margin: 0; padding: 0 0 6px;
+        overflow-x: auto !important; overflow-y: hidden !important;
+        scroll-snap-type: x proximity;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(34, 211, 238, 0.55) transparent;
       }
-      .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet { width: 100%; height: 22px; }
-      .app-shell[data-active-tab="camera"].picker-open .clapper-box { grid-column: 1; grid-row: 2; height: 26px; width: 100%; }
-      .app-shell[data-active-tab="camera"].picker-open .picker-section.active { grid-column: 1; grid-row: 3; min-width: 0; }
-      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile { padding: 2px; }
-      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile svg,
-      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile img { max-width: 100%; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3::-webkit-scrollbar { height: 4px; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.55); border-radius: 2px; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile,
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-tile {
+        height: 92px !important; padding: 3px 2px; scroll-snap-align: start; min-width: 0;
+        flex-direction: column; gap: 2px;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile.active { height: 92px !important; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile .picker-tile-name {
+        display: block !important; font-size: 7.5px; line-height: 1.1; text-align: center; max-width: 100%;
+        white-space: normal; overflow: hidden; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      }
+      .app-shell[data-active-tab="camera"].picker-open #pickerSecCamera .picker-spec-bar,
+      .app-shell[data-active-tab="camera"].picker-open #pickerSecLens .picker-spec-bar,
+      .app-shell[data-active-tab="camera"].picker-open #pickerBodyMatchBar { display: block !important; font-size: 9px; margin-top: 4px; }
     }
 
     /* Portrait phone: gear picker is a fixed strip under the live view (one row, 4 visible, swipe for more) so the live view never moves */
@@ -21905,7 +21939,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261205-1103';
+  const APP_BUILD = '20261205-1122';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
