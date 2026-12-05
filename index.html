@@ -6999,6 +6999,23 @@
         height: auto !important; aspect-ratio: 1 / 1; align-self: center;
       }
     }
+    /* Landscape: arrow to fold away camera / lens / film controls for a wider live view */
+    .gear-collapse-btn { display: none; }
+    @media (orientation: landscape) and (max-height: 580px) {
+      .app-shell[data-active-tab="camera"] #view-camera .gear-collapse-btn {
+        display: flex; align-items: center; justify-content: center; position: absolute; z-index: 8;
+        top: 50%; transform: translateY(-50%);
+        right: calc(clamp(56px, 7.5vw, 68px) + 12px + clamp(124px, 17vw, 152px) + 4px);
+        width: 22px; height: 56px; padding: 0; border-radius: 11px; cursor: pointer;
+        background: rgba(8, 10, 14, 0.6); color: var(--cyan, #22d3ee); border: 1px solid rgba(34, 211, 238, 0.45);
+        font-size: 20px; line-height: 1; transition: opacity .25s ease;
+      }
+      .app-shell[data-active-tab="camera"] #view-camera.gear-collapsed .gear-collapse-btn { right: 6px; }
+      .app-shell[data-active-tab="camera"] #view-camera.gear-collapsed .gear-collapse-btn span { transform: rotate(180deg); }
+      .app-shell[data-active-tab="camera"] #view-camera.ctl-idle .gear-collapse-btn { opacity: 0.4; }
+      .app-shell[data-active-tab="camera"] #view-camera.gear-collapsed #camComboTrio,
+      .app-shell[data-active-tab="camera"] #view-camera.gear-collapsed #camLensBarrel { display: none !important; }
+    }
 </style>
 </head>
 <body>
@@ -7658,6 +7675,7 @@
         <div class="lens-barrel-dock lens-barrel-vf" id="camLensBarrel" aria-label="Lens focal, manual focus and aperture rings"></div>
 
         <!-- 3-Card Combo Selector in Camera -->
+        <button class="gear-collapse-btn" id="btnGearCollapse" type="button" aria-label="Hide camera, lens and film controls" aria-expanded="true"><span>›</span></button>
         <div class="combo-trio-grid" id="camComboTrio">
           <div class="combo-card" role="button" tabindex="0" data-open-combo="camera" aria-label="Body" title="Body">
             <span class="combo-card-tag">BODY</span>
@@ -18311,6 +18329,28 @@
     showToast(hidden ? 'Controls hidden — tap the gap again to show' : 'Controls shown');
   });
 
+  (function wireGearCollapse() {
+    const btn = document.getElementById('btnGearCollapse');
+    const v = document.getElementById('view-camera');
+    if (!btn || !v) return;
+    const KEY = 'tlab_gear_collapsed';
+    const apply = c => {
+      v.classList.toggle('gear-collapsed', c);
+      btn.setAttribute('aria-expanded', c ? 'false' : 'true');
+      btn.setAttribute('aria-label', c ? 'Show camera, lens and film controls' : 'Hide camera, lens and film controls');
+      try { localStorage.setItem(KEY, c ? '1' : '0'); } catch (e) {}
+      try { if (typeof layoutViewfinderStage === 'function') layoutViewfinderStage(); } catch (e) {}
+    };
+    let init = false;
+    try { init = localStorage.getItem(KEY) === '1'; } catch (e) {}
+    apply(init);
+    btn.addEventListener('click', () => {
+      const c = !v.classList.contains('gear-collapsed');
+      if (c && typeof closeComboPicker === 'function') { try { closeComboPicker(); } catch (e) {} }
+      apply(c);
+    });
+  })();
+
   function resetCameraIdleTimer() {
     window.clearTimeout(camIdleTimer);
     if (camSleptByIdle && document.getElementById('view-camera')?.classList.contains('active') && !document.hidden && !isCameraObscuredByOverlay()) {
@@ -22076,7 +22116,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261205-1913';
+  const APP_BUILD = '20261205-1923';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
