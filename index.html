@@ -6840,6 +6840,63 @@
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile svg,
       .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile img { max-width: 100%; }
     }
+
+    /* Portrait phone: gear picker is a fixed strip under the live view (one row, 4 visible, swipe for more) so the live view never moves */
+    @media (orientation: portrait) and (max-width: 819px) {
+      .app-shell[data-active-tab="camera"].picker-open .stage-area { padding: 0; }
+      .app-shell[data-active-tab="camera"].picker-open .cam-barrel-pill { display: revert !important; visibility: hidden; }
+      .app-shell[data-active-tab="camera"].picker-open #view-camera .vf-bottom-hud,
+      .app-shell[data-active-tab="camera"].picker-open #camComboTrio { display: revert; visibility: hidden; }
+      .app-shell[data-active-tab="camera"].picker-open #view-camera .vf-bottom-hud { display: flex; }
+      .app-shell[data-active-tab="camera"].picker-open #camComboTrio { display: grid; }
+      .app-shell[data-active-tab="camera"].picker-open .combo-dock-panel.open {
+        position: fixed;
+        left: 6px; right: 6px;
+        top: var(--pk-top, auto);
+        bottom: var(--pk-bottom, 72px);
+        width: auto; height: auto !important; max-height: none !important;
+        margin: 0;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 30px;
+        grid-template-rows: 26px minmax(0, 1fr);
+        gap: 4px;
+        padding: 4px 6px;
+        border-radius: 12px;
+        z-index: 60;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-topbar { grid-column: 2; grid-row: 1; height: 26px; }
+      .app-shell[data-active-tab="camera"].picker-open #btnCloseComboSheet { width: 30px; height: 26px; }
+      .app-shell[data-active-tab="camera"].picker-open .clapper-box { grid-column: 1; grid-row: 1; height: 26px; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-section.active { grid-column: 1 / -1; grid-row: 2; min-height: 0; overflow: hidden; }
+      .app-shell[data-active-tab="camera"].picker-open #pickerLensBarrel,
+      .app-shell[data-active-tab="camera"].picker-open .filter-pills-wrap { display: none !important; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerBodyTrack.picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerLensTrack.picker-grid-3,
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack.picker-grid-3 {
+        display: grid !important;
+        grid-template-columns: none !important;
+        grid-auto-flow: column;
+        grid-auto-columns: calc((100% - 18px) / 4);
+        grid-template-rows: 1fr;
+        gap: 6px !important;
+        height: 100%;
+        max-height: none !important;
+        margin: 0; padding: 0 0 6px;
+        overflow-x: auto !important; overflow-y: hidden !important;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(34, 211, 238, 0.55) transparent;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3::-webkit-scrollbar { height: 4px; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.55); border-radius: 2px; }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile,
+      .app-shell[data-active-tab="camera"].picker-open #pickerFilmTrack .picker-tile {
+        height: 100% !important; min-height: 0; scroll-snap-align: start;
+      }
+      .app-shell[data-active-tab="camera"].picker-open .picker-grid-3 .picker-tile.active { height: 100% !important; }
+    }
 </style>
 </head>
 <body>
@@ -19999,6 +20056,19 @@
     let targetTab = focusSection || state.pickerTab || 'camera';
     if (state.bodyId === 'pns' && targetTab === 'lens') targetTab = 'camera';
     state.pickerTab = targetTab;
+    try {
+      // Portrait: pin the picker strip to the free area under the live view before layout changes.
+      if (window.innerHeight > window.innerWidth && !appShell.classList.contains('picker-open')) {
+        const vfb = document.getElementById('camVfBox')?.getBoundingClientRect();
+        const nav = document.querySelector('.bottom-nav')?.getBoundingClientRect();
+        if (vfb && nav && nav.height) {
+          const bottom = Math.max(0, window.innerHeight - nav.top + 3);
+          const top = Math.min(vfb.bottom + 3, nav.top - 98);
+          appShell.style.setProperty('--pk-top', Math.round(top) + 'px');
+          appShell.style.setProperty('--pk-bottom', Math.round(bottom) + 'px');
+        }
+      }
+    } catch (_) {}
     appShell.classList.add('picker-open');
     comboSheet.classList.add('open');
     pickerDirty = false;
@@ -21835,7 +21905,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261205-1040';
+  const APP_BUILD = '20261205-1103';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
