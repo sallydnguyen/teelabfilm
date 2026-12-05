@@ -1892,15 +1892,11 @@
       font-size: 11px;
       transition: transform 0.16s ease;
     }
-    .cam-barrel-pill:not(.is-open) .cam-barrel-pill-caret { transform: rotate(-90deg); }
+    .cam-barrel-pill:not(.is-open) .cam-barrel-pill-caret { transform: rotate(180deg); }
     .cam-barrel-pill.is-open .cam-barrel-pill-caret {
       transform: none;
       color: var(--cyan);
     }
-    .contact-search-row { display: none; align-items: center; gap: 6px; padding: 0 0 8px; }
-    .contact-search-row.open { display: flex; }
-    .contact-search-row input { flex: 1; min-width: 0; height: 32px; border-radius: 10px; border: 1px solid var(--border, #2a3348); background: rgba(255,255,255,0.05); color: inherit; font: inherit; font-size: 13px; padding: 0 10px; }
-    .contact-search-empty { grid-column: 1 / -1; text-align: center; padding: 28px 12px; color: var(--text-muted); font-size: 12.5px; }
     @media (max-width: 819px) and (orientation: portrait) {
       #camLensBarrel {
         display: none;
@@ -6985,6 +6981,15 @@
         margin: 0 !important; grid-column: auto !important; grid-row: auto !important;
       }
     }
+    /* Film picker search (shooting) */
+    .combo-dock-panel { position: relative; }
+    .film-search-btn { position: absolute; top: 6px; right: 46px; z-index: 5; padding: 2px 8px; font-size: 11px; line-height: 1.2; }
+    .film-search-btn[hidden], .film-search-row[hidden] { display: none !important; }
+    .film-search-row { position: absolute; z-index: 6; top: 4px; left: 6px; right: 42px; height: 28px; display: flex; gap: 4px; align-items: center; background: #101217; border-radius: 10px; }
+    .film-search-row input { flex: 1; min-width: 0; height: 26px; border-radius: 9px; border: 1px solid var(--border, #2a3348); background: rgba(255,255,255,0.06); color: inherit; font: inherit; font-size: 16px; padding: 0 10px; outline: none; transform-origin: left center; }
+    .film-search-row input:focus { border-color: var(--cyan, #22d3ee); }
+    .app-shell[data-active-tab="camera"].picker-open .film-search-btn { top: 4px; right: 44px; }
+    @media (orientation: landscape) and (max-height: 580px) { .film-search-row { right: 6px; } .film-search-btn { top: 6px; right: 40px; } }
 </style>
 </head>
 <body>
@@ -7719,6 +7724,11 @@
 
     <!-- DOCKED COMBO PICKER (PHOTO / VIEWFINDER STAYS CLEAR ABOVE) -->
     <div class="combo-dock-panel" id="comboSheetBackdrop">
+      <button class="filter-chip film-search-btn" id="btnFilmSearch" type="button" aria-label="Search films" aria-expanded="false" title="Search films" hidden>🔍</button>
+      <div class="film-search-row" id="filmSearchRow" hidden>
+        <input id="filmSearchInput" type="search" inputmode="search" enterkeyhint="search" placeholder="Search film: name, ISO, brand…" autocomplete="off" aria-label="Search films">
+        <button class="filter-chip" id="btnFilmSearchClear" type="button" aria-label="Clear search">✕</button>
+      </div>
       <div class="picker-topbar">
         <div class="picker-topbar-left">
           <span style="font-family:var(--mono);font-size:10.5px;letter-spacing:0.6px;color:var(--text-secondary);white-space:nowrap;" id="clapperSceneLabel">SCENE 01 · ROLL 01</span>
@@ -7895,14 +7905,9 @@
           <div style="display:flex;align-items:center;gap:8px;"><span>🎞️ Film Roll</span>
             <button class="btn-pill btn-ghost" id="btnClearRollShots" type="button" style="height:26px;font-size:11px;" title="Reset the latest film roll">🔄 Reset Roll</button></div>
           <div style="display:flex;gap:6px;align-items:center;">
-            <button class="btn-pill btn-ghost" id="btnSearchRolls" type="button" style="height:26px;font-size:12px;" title="Search film rolls" aria-label="Search film rolls" aria-expanded="false">🔍</button>
             <button class="btn-pill btn-brass" id="btnSaveAllRollShots" type="button" style="height:26px;font-size:11px;display:none;">💾 Save All</button>
             <button class="btn-pill btn-ghost" id="btnCloseContactSheet" type="button" style="height:26px;">✕</button>
           </div>
-        </div>
-        <div class="contact-search-row" id="contactSearchRow">
-          <input id="contactSearchInput" type="search" inputmode="search" enterkeyhint="search" placeholder="Search roll, film, camera, lens, date…" autocomplete="off" aria-label="Search film rolls">
-          <button class="btn-pill btn-ghost" id="btnClearSearch" type="button" style="height:30px;font-size:12px;" aria-label="Clear search">✕</button>
         </div>
         <div id="clipSection" style="display:none"></div>
         <div class="contact-grid-2" id="contactSheetGrid"></div>
@@ -12932,6 +12937,46 @@
     document.getElementById('clapperSceneLabel').textContent = `SCENE ${shotNum} · ROLL ${rollNum}`;
   }
 
+  var filmSearchQuery = '';
+  function applyFilmSearch(list) {
+    const toks = (filmSearchQuery || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!toks.length) return list;
+    return list.filter(f => {
+      const hay = [f.name, f.subtitle, f.id, f.brand, f.iso ? 'iso ' + f.iso + ' ' + f.iso : '', f.isBW ? 'bw b&w black white mono' : ''].filter(Boolean).join(' ').toLowerCase();
+      return toks.every(t => hay.includes(t));
+    });
+  }
+  function syncFilmSearchUI() {
+    const btn = document.getElementById('btnFilmSearch');
+    const row = document.getElementById('filmSearchRow');
+    if (!btn || !row) return;
+    const onFilm = (state.pickerTab || 'camera') === 'film';
+    btn.hidden = !onFilm;
+    if (!onFilm) { row.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+    btn.classList.toggle('active', !!filmSearchQuery);
+  }
+  (function wireFilmSearch() {
+    const btn = document.getElementById('btnFilmSearch');
+    const row = document.getElementById('filmSearchRow');
+    const input = document.getElementById('filmSearchInput');
+    if (!btn || !row || !input) return;
+    const rerender = () => { if (typeof renderComboPickerSheet === 'function') renderComboPickerSheet(); };
+    let timer = 0;
+    btn.addEventListener('click', () => {
+      row.hidden = !row.hidden;
+      btn.setAttribute('aria-expanded', row.hidden ? 'false' : 'true');
+      if (!row.hidden) setTimeout(() => input.focus(), 30);
+    });
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { filmSearchQuery = input.value; rerender(); }, 120);
+    });
+    document.getElementById('btnFilmSearchClear')?.addEventListener('click', () => {
+      if (input.value) { input.value = ''; filmSearchQuery = ''; rerender(); input.focus(); }
+      else { row.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+      syncFilmSearchUI();
+    });
+  })();
   function syncPickerActiveUI() {
     const tab = state.pickerTab || 'camera';
     document.querySelectorAll('.clapper-col[data-picker-tab]').forEach(col => {
@@ -12949,6 +12994,7 @@
       const el = document.getElementById(id);
       if (el) el.classList.toggle('active', k === tab);
     });
+    syncFilmSearchUI();
   }
 
   function updatePickerLensStatusUI(body, lens) {
@@ -13122,7 +13168,7 @@
     // 3. Film Stocks Track (auto-filtered by body format 135/120, then by scene/use-case, B&W, Instax, or Recent)
     const validFilmFilters = new Set(['all', 'recent', 'portrait', 'everyday', 'landscape', 'night', 'bw', 'instax']);
     if (!validFilmFilters.has(state.filmBrandFilter)) state.filmBrandFilter = 'all';
-    const filteredFilms = getFilmsByFilter(state.filmBrandFilter, body.id);
+    const filteredFilms = applyFilmSearch(getFilmsByFilter(state.filmBrandFilter, body.id));
     const filmIdx = filteredFilms.length ? (Math.max(0, filteredFilms.findIndex(f => f.id === state.filmId)) + 1) : 0;
     document.getElementById('pickerFilmCount').innerHTML = `<strong>${String(filmIdx).padStart(2, '0')}</strong>/${filteredFilms.length}`;
 
@@ -13155,12 +13201,12 @@
 
     const filmTrack = document.getElementById('pickerFilmTrack');
     const recentSig = state.filmBrandFilter === 'recent' ? `|${(state.recentFilmIds || []).join(',')}` : '';
-    const filterKey = `${state.filmBrandFilter}|${body.id}|${lens.id}${recentSig}`;
+    const filterKey = `${state.filmBrandFilter}|${body.id}|${lens.id}${recentSig}|q:${filmSearchQuery}`;
     if (filmTrack.dataset.filterKey !== filterKey) {
       filmTrack.dataset.filterKey = filterKey;
       filmTrack.innerHTML = '';
       if (filteredFilms.length === 0) {
-        filmTrack.innerHTML = `<div style="grid-column:1/-1;padding:18px 10px;text-align:center;color:var(--text-muted);font-size:11px;">No shot films yet — take a photo to add it here.</div>`;
+        filmTrack.innerHTML = `<div style="grid-column:1/-1;padding:18px 10px;text-align:center;color:var(--text-muted);font-size:11px;">${(filmSearchQuery || '').trim() ? 'No film matches “' + escapeHtml(filmSearchQuery.trim()) + '”.' : 'No shot films yet — take a photo to add it here.'}</div>`;
       }
       filteredFilms.forEach(f => {
         const isRec = POPULAR_BEST_FILM_SET.has(f.id);
@@ -19052,29 +19098,6 @@
   }
 
   const contactRollExpandState = new Map();
-  var contactSearchQuery = '';
-  (function wireRollSearch() {
-    const row = document.getElementById('contactSearchRow');
-    const input = document.getElementById('contactSearchInput');
-    const btn = document.getElementById('btnSearchRolls');
-    if (!row || !input || !btn) return;
-    let timer = 0;
-    const setOpen = open => {
-      row.classList.toggle('open', open);
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) setTimeout(() => input.focus(), 30);
-      else if (contactSearchQuery) { contactSearchQuery = ''; input.value = ''; renderContactSheet(); }
-    };
-    btn.addEventListener('click', () => setOpen(!row.classList.contains('open')));
-    input.addEventListener('input', () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => { contactSearchQuery = input.value; renderContactSheet(); }, 120);
-    });
-    document.getElementById('btnClearSearch')?.addEventListener('click', () => {
-      if (input.value) { input.value = ''; contactSearchQuery = ''; renderContactSheet(); input.focus(); }
-      else setOpen(false);
-    });
-  })();
   function renderContactSheet() {
     renderClips();
     cameraThumbUrls.forEach(url => URL.revokeObjectURL(url));
@@ -19105,23 +19128,9 @@
     if (clearBtn) clearBtn.style.display = 'inline-flex';
     grid.innerHTML = '';
 
-    const searchTokens = (contactSearchQuery || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const shotMatches = s => {
-      if (!searchTokens.length) return true;
-      const d = new Date(s.createdAt || 0);
-      const p2 = n => String(n).padStart(2, '0');
-      const roll = Math.max(1, Number(s.rollNumber) || 1);
-      const hay = [
-        `roll #${p2(roll)} roll ${roll} r${roll}`, s.filmName, s.bodyName, s.lensLabel,
-        `#${p2(s.num)} #${s.num}`, s.iso ? `iso ${s.iso}` : '', s.exposureMode,
-        s.createdAt ? `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getDate())}/${p2(d.getMonth() + 1)}` : ''
-      ].filter(Boolean).join(' ').toLowerCase();
-      return searchTokens.every(t => hay.includes(t));
-    };
     const groups = [];
     const groupMap = new Map();
     state.camRollShots.forEach((s, idx) => {
-      if (!shotMatches(s)) return;
       const rollNum = Math.max(1, Number(s.rollNumber) || 1);
       const key = s.rollId || `n-${rollNum}`;
       let grp = groupMap.get(key);
@@ -19133,16 +19142,11 @@
       grp.items.push({ s, idx });
     });
 
-    if (searchTokens.length && !groups.length) {
-      grid.innerHTML = '<div class="contact-search-empty">No rolls or shots match “' + escapeHtml((contactSearchQuery || '').trim()) + '”.</div>';
-      updateSaveAllUI();
-      return;
-    }
     groups.forEach((grp, gIdx) => {
       const groupEl = document.createElement('div');
       groupEl.className = 'roll-sample-group';
       groupEl.style.gridColumn = '1 / -1';
-      const isOpen = searchTokens.length ? true : (contactRollExpandState.has(grp.key) ? contactRollExpandState.get(grp.key) : (gIdx === 0));
+      const isOpen = contactRollExpandState.has(grp.key) ? contactRollExpandState.get(grp.key) : (gIdx === 0);
 
       const headerBtn = document.createElement('button');
       headerBtn.type = 'button';
@@ -22063,7 +22067,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261205-1843';
+  const APP_BUILD = '20261205-1859';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
