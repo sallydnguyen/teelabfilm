@@ -7725,9 +7725,9 @@
     <div class="sheet-backdrop" id="contactSheetBackdrop">
       <div class="sheet-card">
         <div class="sheet-head">
-          <span>🎞️ Film Roll</span>
+          <div style="display:flex;align-items:center;gap:8px;"><span>🎞️ Film Roll</span>
+            <button class="btn-pill btn-ghost" id="btnClearRollShots" type="button" style="height:26px;font-size:11px;" title="Reset the latest film roll">🔄 Reset Roll</button></div>
           <div style="display:flex;gap:6px;align-items:center;">
-            <button class="btn-pill btn-ghost" id="btnClearRollShots" type="button" style="height:26px;font-size:11px;" title="Reset the latest film roll">🔄 Reset Roll</button>
             <button class="btn-pill btn-brass" id="btnSaveAllRollShots" type="button" style="height:26px;font-size:11px;display:none;">💾 Save All</button>
             <button class="btn-pill btn-ghost" id="btnCloseContactSheet" type="button" style="height:26px;">✕</button>
           </div>
@@ -21801,7 +21801,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261204-2105';
+  const APP_BUILD = '20261205-0757';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
